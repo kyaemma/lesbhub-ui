@@ -165,9 +165,9 @@ function DialogModule.Create(Key, Type, Window, WindUI, Parent)
 			task.wait(0.1)
 			if not Key then
 				Dialog.UIElements.FullScreen:Destroy()
-			else
-				Dialog.UIElements.MainContainer:Destroy()
 			end
+			-- Window dialogs live beside the dimmer, not inside it.
+			Dialog.UIElements.MainContainer:Destroy()
 		end)
 
 		return function() end

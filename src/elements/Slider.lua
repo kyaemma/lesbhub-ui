@@ -28,6 +28,7 @@ function Element:New(Config)
 		Callback = Config.Callback or function() end,
 		UIElements = {},
 		IsFocusing = false,
+		IsDragging = false,
 
 		Width = Config.Width or 130,
 		TextBoxWidth = Config.Window.NewElements and 40 or 30,
@@ -232,19 +233,21 @@ function Element:New(Config)
 		if CanCallback then
 			if
 				not Slider.IsFocusing
-				and not IsSliderHolding
+				and not Slider.IsDragging
 				and (
 					not input
-					or (
-						input.UserInputType == Enum.UserInputType.MouseButton1
-						or input.UserInputType == Enum.UserInputType.Touch
-					)
+					or not IsSliderHolding
+						and (
+							input.UserInputType == Enum.UserInputType.MouseButton1
+							or input.UserInputType == Enum.UserInputType.Touch
+						)
 				)
 			then
 				if input then
 					isTouch = (input.UserInputType == Enum.UserInputType.Touch)
 					ScrollingFrameParent.ScrollingEnabled = false
 					IsSliderHolding = true
+					Slider.IsDragging = true
 
 					local inputPosition = isTouch and input.Position.X or UserInputService:GetMouseLocation().X
 					local delta = math.clamp(
@@ -267,7 +270,7 @@ function Element:New(Config)
 						Creator.SafeCallback(Slider.Callback, FormatValue(Value))
 					end
 
-					moveconnection = RunService.RenderStepped:Connect(function()
+					moveconnection = Creator.AddSignal(RunService.RenderStepped, function()
 						local inputPosition = isTouch and input.Position.X or UserInputService:GetMouseLocation().X
 						local delta = math.clamp(
 							(inputPosition - Slider.UIElements.SliderIcon.AbsolutePosition.X)
@@ -290,7 +293,7 @@ function Element:New(Config)
 					end)
 
 					-- release slider
-					releaseconnection = UserInputService.InputEnded:Connect(function(endInput)
+					releaseconnection = Creator.AddSignal(UserInputService.InputEnded, function(endInput)
 						if
 							(
 								endInput.UserInputType == Enum.UserInputType.MouseButton1
@@ -300,6 +303,7 @@ function Element:New(Config)
 							moveconnection:Disconnect()
 							releaseconnection:Disconnect()
 							IsSliderHolding = false
+							Slider.IsDragging = false
 							ScrollingFrameParent.ScrollingEnabled = true
 
 							Config.WindUI.CurrentInput = nil

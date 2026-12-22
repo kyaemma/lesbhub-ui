@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /
     |__/|__/_/_//_/\_,_/\____/___/
 
-    v1.6.66-lesbhub.6  |  2026-11-22  |  Roblox UI library for scripts. Lesbian Hub fork of Footagesus/WindUI.
+    v1.6.66-lesbhub.7  |  2026-12-22  |  Roblox UI library for scripts. Lesbian Hub fork of Footagesus/WindUI.
 
     To view the source code, see the `src/` folder on the official GitHub repository.
 
@@ -138,110 +138,110 @@ b=f
 return e.New
 end
 
-
-
-
-
-d.Overrides={}
-
-function d.Resolve(e)
-local f=d.Overrides[e]
-if f==nil then
-return e
-end
-return f
-end
-
-function d.SetOverrides(e,f)
-d.Overrides=e or{}
-for g,h in ipairs(f or{})do
-for i,j in ipairs(h:GetDescendants())do
-local l=j:GetAttribute"WindUIShape"
-if l then
-j.Image=d.Resolve(l)
-end
-end
-end
-end
-
-
-function d.New(e,f,g,h,i,j,l)
-local m={
-Radius=f or 0,
-Type=g or"Circle",
-GetRadius=nil,
-GetType=nil,
-SetRadius=nil,
-SetType=nil,
-}
-
-local p={
+local e={
 ["Glass-0.7"]="SquircleGlass",
 ["Glass-1"]="SquircleGlass",
 ["Glass-1.4"]="SquircleGlass",
 ["Squircle-Outline"]="SquircleOutline",
 }
 
-local function GetShape(r)
-return d.Shapes[p[r]or r]or d.Shapes.Circle
+local function GetShape(f)
+return d.Shapes[e[f]or f]or d.Shapes.Circle
 end
 
-local r=b.New(j and"ImageButton"or"ImageLabel",{
-Image="",
-ScaleType=l~=false and"Slice"or nil,
-SliceCenter=m.Type~="Squircle"and Rect.new(512,512,512,512)or nil,
-SliceScale=1,
-ThemeTag=h and h.ThemeTag or nil,
-BackgroundTransparency=1,
-},i)
 
-for u,v in next,h do
-if not table.find({"ThemeTag"},u)then
+
+
+
+d.Overrides={}
+
+function d.Resolve(f)
+local g=d.Overrides[f]
+if g==nil then
+return f
+end
+return g
+end
+
+function d.SetOverrides(f,g)
+d.Overrides=f or{}
+for h,i in ipairs(g or{})do
+for j,l in ipairs(i:GetDescendants())do
+local m=l:GetAttribute"WindUIShape"
+if m then
+l.Image=d.Resolve(m)
+end
+end
+end
+end
+
+
+function d.New(f,g,h,i,j,l,m)
+local p={
+Radius=g or 0,
+Type=h or"Circle",
+GetRadius=nil,
+GetType=nil,
+SetRadius=nil,
+SetType=nil,
+}
+
+local r=b.New(l and"ImageButton"or"ImageLabel",{
+Image="",
+ScaleType=m~=false and"Slice"or nil,
+SliceCenter=p.Type~="Squircle"and Rect.new(512,512,512,512)or nil,
+SliceScale=1,
+ThemeTag=i and i.ThemeTag or nil,
+BackgroundTransparency=1,
+},j)
+
+for u,v in next,i do
+if u~="ThemeTag"then
 r[u]=v
 end
 end
 
-function m.SetRadius(u,v)
-m.Radius=v
-r.SliceScale=math.max(v/GetShape(m.Type).Radius,0.0001)
-return m
+function p.SetRadius(u,v)
+p.Radius=v
+r.SliceScale=math.max(v/GetShape(p.Type).Radius,0.0001)
+return p
 end
 
-function m.SetType(u,v)
-m.Type=v
+function p.SetType(u,v)
+p.Type=v
 local x=GetShape(v)
 r:SetAttribute("WindUIShape",x.Image)
 r.Image=d.Resolve(x.Image)
 r.SliceCenter=x.Rect
-m:SetRadius(m.Radius)
-return m
+p:SetRadius(p.Radius)
+return p
 end
 
-function m.GetRadius(u)
-return m.Radius
+function p.GetRadius(u)
+return p.Radius
 end
 
-function m.GetType(u)
-return m.Type
+function p.GetType(u)
+return p.Type
 end
 
-m:SetRadius(f)
-m:SetType(g)
+p:SetRadius(g)
+p:SetType(h)
 
 b.AddSignal(r:GetPropertyChangedSignal"AbsoluteSize",function()
-local u=GetShape(m.Type)
+local u=GetShape(p.Type)
 if u.AutoChange==false then
 return
 end
 
-if string.find(m.Type,"Squircle")then
-local v=string.find(m.Type,"Glass")and"Glass"or nil
-local x=string.find(m.Type,"Outline")and"Outline"or nil
+if string.find(p.Type,"Squircle")then
+local v=string.find(p.Type,"Glass")and"Glass"or nil
+local x=string.find(p.Type,"Outline")and"Outline"or nil
 
 local z=math.round(r.AbsoluteSize.X/b.UIScale)
 local A=math.round(r.AbsoluteSize.Y/b.UIScale)
 
-local B=m.Radius~=0 and m.Radius or math.min(z,A)/2
+local B=p.Radius~=0 and p.Radius or math.min(z,A)/2
 local C=d.Shapes.Squircle.Radius/1024
 local F=B/math.min(z,A)
 
@@ -267,13 +267,13 @@ G="Squircle"..(x or v or"")
 end
 end
 
-if G~=m:GetType()then
-m:SetType(G)
+if G~=p:GetType()then
+p:SetType(G)
 end
 end
 end)
 
-return r,m
+return r,p
 end
 
 return d end function a.b()
@@ -25289,88 +25289,96 @@ p.SetLangForObject(r)
 return r
 end
 
+
+local function StopThemeTween(r,u)
+local v=r.Tweens and r.Tweens[u]
+if v then
+r.Tweens[u]=nil
+v:Cancel()
+end
+end
+
+
+
+local function WriteThemeValue(r,u,v,x,z)
+StopThemeTween(u,v)
+local A=r[v]
+if A==x or(type(x)=="number"and math.abs(A-x)<0.0001)then
+return
+end
+if z then
+local B=p.Tween(r,z[1],{[v]=x},z[2],z[3])
+u.Tweens=u.Tweens or{}
+u.Tweens[v]=B
+B:Play()
+else
+r[v]=x
+end
+end
+
 function p.UpdateTheme(r,u,v,x,z,A)
-local function ApplyTheme(B,C)
-for F,G in pairs(C.Properties or{})do
-local H=p.GetThemeProperty(G,p.Theme)
-if H~=nil then
-if typeof(H)=="Color3"then
-local J=B:FindFirstChild"LibraryGradient"
-if J then
-J:Destroy()
-end
-
+local B
 if v then
-p.Tween(
-B,
+B={
 x or 0.2,
-{[F]=H},
 z or Enum.EasingStyle.Quint,
-A or Enum.EasingDirection.Out
-):Play()
+A or Enum.EasingDirection.Out,
+}
 elseif u then
-p.Tween(B,0.08,{[F]=H}):Play()
-else
-B[F]=H
-end
-elseif typeof(H)=="table"and H.Color and H.Transparency then
-B[F]=Color3.new(1,1,1)
-
-local J=B:FindFirstChild"LibraryGradient"
-if not J then
-J=Instance.new"UIGradient"
-J.Name="LibraryGradient"
-J.Parent=B
+B={0.08}
 end
 
-J.Color=H.Color
-J.Transparency=H.Transparency
+local function ApplyTheme(C,F)
+for G,H in pairs(F.Properties or{})do
+local J=p.GetThemeProperty(H,p.Theme)
+local L=C:FindFirstChild"LibraryGradient"
+if typeof(J)=="table"and J.Color and J.Transparency then
+StopThemeTween(F,G)
+C[G]=Color3.new(1,1,1)
 
-for L,M in pairs(H)do
-if L~="Color"and L~="Transparency"and J[L]~=nil then
-J[L]=M
+if not L then
+L=Instance.new"UIGradient"
+L.Name="LibraryGradient"
+L.Parent=C
 end
-end
-elseif typeof(H)=="number"then
-if v then
-p.Tween(
-B,
-x or 0.2,
-{[F]=H},
-z or Enum.EasingStyle.Quint,
-A or Enum.EasingDirection.Out
-):Play()
-elseif u then
-p.Tween(B,0.08,{[F]=H}):Play()
-else
-B[F]=H
+
+L.Color=J.Color
+L.Transparency=J.Transparency
+
+for M,N in pairs(J)do
+if M~="Color"and M~="Transparency"and L[M]~=nil then
+L[M]=N
 end
 end
 else
-local J=B:FindFirstChild"LibraryGradient"
-if J then
-J:Destroy()
+if L and(J==nil or typeof(J)=="Color3")then
+L:Destroy()
+end
+if typeof(J)=="Color3"or typeof(J)=="number"then
+WriteThemeValue(C,F,G,J,B)
 end
 end
 end
 end
 
 if r then
-local B=p.Objects[r]
-if B then
-ApplyTheme(r,B)
+local C=p.Objects[r]
+if C then
+ApplyTheme(r,C)
 end
 else
-for B,C in pairs(p.Objects)do
-ApplyTheme(B,C)
+for C,F in pairs(p.Objects)do
+ApplyTheme(C,F)
 end
 end
 end
 
 function p.SetThemeTag(r,u,v,x,z)
-p.AddThemeObject(r,u)
+
+p.AddThemeObject(r,u,true)
 p.UpdateTheme(r,false,true,v,x,z)
 end
+
 
 function p.SetLangForObject(r)
 if p.Localization and p.Localization.Enabled then
@@ -25693,6 +25701,32 @@ end
 return x
 end
 
+
+function p.HashUrl(v)
+local x=5381
+for z=1,#v do
+x=(x*33+string.byte(v,z))%4294967296
+end
+return string.format("%08x",x)
+end
+
+
+function p.CachedImage(v,x)
+if not(isfile and isfile(x))then
+if not p.Request then
+error("this executor has no request function",0)
+end
+local z=p.Request{Url=v,Method="GET"}
+local A=z and tonumber(z.StatusCode)
+if not z or(A and(A<200 or A>299))or type(z.Body)~="string"or z.Body==""then
+error("download failed (HTTP "..tostring(A)..")",0)
+end
+writefile(x,z.Body)
+end
+return getcustomasset(x)
+end
+
+
 function p.Image(v,x,z,A,B,C,F,G)
 A=A or"Temp"
 x=p.SanitizeFilename(x)
@@ -25700,23 +25734,8 @@ x=p.SanitizeFilename(x)
 local H=r("Frame",{
 Size=UDim2.new(0,0,0,0),
 BackgroundTransparency=1,
-},{
-r("ImageLabel",{
-Size=UDim2.new(1,0,1,0),
-BackgroundTransparency=1,
-ScaleType="Crop",
-ThemeTag=(l.Icon2(v)or F)and{
-ImageColor3=C and(G or"Icon")or nil,
-}or nil,
-},{
-r("UICorner",{
-CornerRadius=UDim.new(0,z),
-}),
-}),
 })
 if l.Icon2(v)then
-H.ImageLabel:Destroy()
-
 local J=l.Image{
 Icon=v,
 Size=UDim2.new(1,0,1,0),
@@ -25726,47 +25745,36 @@ Colors={
 },
 }.IconFrame
 J.Parent=H
-elseif string.find(v,"http")and not string.find(v,"roblox.com")then
-local J="WindUI/"..A.."/assets/."..B.."-"..x..".png"
-local L,M=pcall(function()
+return H
+end
+
+r("ImageLabel",{
+Size=UDim2.new(1,0,1,0),
+BackgroundTransparency=1,
+ScaleType="Crop",
+ThemeTag=F and{
+ImageColor3=C and(G or"Icon")or nil,
+}or nil,
+Parent=H,
+},{
+r("UICorner",{
+CornerRadius=UDim.new(0,z),
+}),
+})
+if string.find(v,"http")and not string.find(v,"roblox.com")then
+
+local J="WindUI/"..A.."/assets/."..B.."-"..x.."-"..p.HashUrl(v)..".png"
 task.spawn(function()
-local L=p.Request
-and p.Request{
-Url=v,
-Method="GET",
-}.Body
-or{}
-
-if not d:IsStudio()and writefile then
-writefile(J,L)
+local L,M=pcall(p.CachedImage,v,J)
+if L then
+if H.Parent or H:FindFirstChild"ImageLabel"then
+H.ImageLabel.Image=M
 end
-
-
-local M,N=pcall(getcustomasset,J)
-if M then
-H.ImageLabel.Image=N
 else
-warn(
-string.format(
-"[ WindUI.Creator ] Failed to load custom asset '%s': %s",
-J,
-tostring(N)
-)
-)
-H:Destroy()
-
-return
-end
-end)
-end)
-if not L then
-warn(
-"[ WindUI.Creator ]  '"..identifyexecutor()
-or"Studio".."' doesnt support the URL Images. Error: "..M
-)
-
+warn(string.format("[ WindUI.Creator ] Failed to load image '%s': %s",v,tostring(M)))
 H:Destroy()
 end
+end)
 elseif v==""then
 H.Visible=false
 else
@@ -26818,7 +26826,7 @@ New=a.load'p'.New
 return[[
 {
     "name": "windui",
-    "version": "1.6.66-lesbhub.6",
+    "version": "1.6.66-lesbhub.7",
     "main": "./dist/main.lua",
     "repository": "https://github.com/kyaemma/lesbhub-ui",
     "discord": "https://discord.gg/ftgs-development-hub-1300692552005189632",
@@ -27289,9 +27297,9 @@ task.spawn(function()
 task.wait(0.1)
 if not ae then
 aj.UIElements.FullScreen:Destroy()
-else
-aj.UIElements.MainContainer:Destroy()
 end
+
+aj.UIElements.MainContainer:Destroy()
 end)
 
 return function()end
@@ -28930,7 +28938,7 @@ af.ScrollingEnabled=false
 local as=ar.Position.Y
 local at=af.CanvasPosition.Y
 
-ap=ac.InputChanged:Connect(function(au)
+ap=ad.AddSignal(ac.InputChanged,function(au)
 if
 au.UserInputType==Enum.UserInputType.MouseMovement
 or au.UserInputType==Enum.UserInputType.Touch
@@ -28952,7 +28960,7 @@ Vector2.new(af.CanvasPosition.X,math.clamp(at+b,0,ay))
 end
 end)
 
-aq=ac.InputEnded:Connect(function(au)
+aq=ad.AddSignal(ac.InputEnded,function(au)
 if au.UserInputType==ar.UserInputType then
 if aj.CurrentInput and aj.CurrentInput~=an then
 return
@@ -30064,7 +30072,6 @@ local ak=ah.ImageSize
 local al=ah.ThumbnailSize
 local am=true
 
-
 local an=0
 
 local ao
@@ -30255,104 +30262,124 @@ end
 
 
 
-local as=aa.Image("lock","lock",0,ag.Window.Folder,"Lock",false)
-as.Size=UDim2.new(0,20,0,20)
-as.ImageLabel.ImageColor3=Color3.new(1,1,1)
-as.ImageLabel.ImageTransparency=0.4
 
-local at=ab("TextLabel",{
+
+local as,at
+local au="Squircle"
+local av
+local aw={}
+local ax,ay
+
+
+
+
+
+local function CreateLayer(az,aA,aB,b,d)
+d=d or{}
+table.insert(
+d,
+ab("UIListLayout",{
+FillDirection="Horizontal",
+VerticalAlignment="Center",
+HorizontalAlignment="Center",
+Padding=UDim.new(0,8),
+})
+)
+if not av then
+av=ab("Frame",{
+Name="Overlays",
+Size=UDim2.new(1,ah.UIPadding*2,1,ah.UIPadding*2),
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.new(0.5,0,0.5,0),
+BackgroundTransparency=1,
+ZIndex=9999999,
+})
+av.Parent=as
+end
+b.Name=az
+b.Size=UDim2.new(1,0,1,0)
+b.Active=false
+b.Visible=false
+b.ZIndex=aB
+local f,g=ac(ah.UICorner,aA,b,d,nil,true)
+f.Parent=av
+aw[az]={Frame=f,Table=g}
+return aw[az]
+end
+
+
+local function FitLockedTitle()
+local az=ag.ParentConfig and ag.ParentConfig.WindUI and ag.ParentConfig.WindUI.UIScaleObj
+local aA=az and az.Scale>0 and az.Scale or 1
+local aB=as.AbsoluteSize/aA
+ay.MaxSize=Vector2.new(math.max(aB.X-52,0),math.max(aB.Y,0))
+end
+
+local function GetLocked()
+if aw.Locked then
+return aw.Locked.Frame
+end
+
+local az=aa.Image("lock","lock",0,ag.Window.Folder,"Lock",false)
+az.Size=UDim2.new(0,20,0,20)
+az.ImageLabel.ImageColor3=Color3.new(1,1,1)
+az.ImageLabel.ImageTransparency=0.4
+
+ay=ab("UISizeConstraint",{})
+ax=ab("TextLabel",{
 Text="Locked",
 TextSize=18,
 FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
 AutomaticSize="XY",
+TextWrapped=true,
+TextTruncate="AtEnd",
 BackgroundTransparency=1,
 TextColor3=Color3.new(1,1,1),
 TextTransparency=0.05,
-})
+},{ay})
 
-local au=ab("Frame",{
-Size=UDim2.new(1,ah.UIPadding*2,1,ah.UIPadding*2),
-BackgroundTransparency=1,
-AnchorPoint=Vector2.new(0.5,0.5),
-Position=UDim2.new(0.5,0,0.5,0),
-ZIndex=9999999,
-})
-
-local av,aw=ac(ah.UICorner,"Squircle",{
-Size=UDim2.new(1,0,1,0),
+local aA=CreateLayer("Locked",au,1,{
 ImageTransparency=0.25,
 ImageColor3=Color3.new(0,0,0),
-Visible=false,
-Active=false,
-Parent=au,
 },{
-ab("UIListLayout",{
-FillDirection="Horizontal",
-VerticalAlignment="Center",
-HorizontalAlignment="Center",
-Padding=UDim.new(0,8),
-}),
-as,
-at,
-},nil,true)local
+az,
+ax,
+}).Frame
+ah.UIElements.Locked=aA
+aa.AddSignal(as:GetPropertyChangedSignal"AbsoluteSize",FitLockedTitle)
+FitLockedTitle()
+return aA
+end
 
-ax=ac(ah.UICorner,"Squircle-Outline",{
-Size=UDim2.new(1,0,1,0),
+local function GetHighlight()
+if not aw.Highlight then
+CreateLayer("HighlightOutline","Squircle-Outline",2,{
 ImageTransparency=1,
-Active=false,
 ThemeTag={
 ImageColor3="Text",
 },
-Parent=au,
-},{
-ab("UIListLayout",{
-FillDirection="Horizontal",
-VerticalAlignment="Center",
-HorizontalAlignment="Center",
-Padding=UDim.new(0,8),
-}),
-},nil,true)
-
-local ay,az=ac(ah.UICorner,"Squircle",{
-Size=UDim2.new(1,0,1,0),
+})
+CreateLayer("Highlight",au,3,{
 ImageTransparency=1,
-Active=false,
 ThemeTag={
 ImageColor3="Text",
 },
-Parent=au,
-},{
-ab("UIListLayout",{
-FillDirection="Horizontal",
-VerticalAlignment="Center",
-HorizontalAlignment="Center",
-Padding=UDim.new(0,8),
-}),
-},nil,true)local
+})
+end
+return aw.Highlight.Frame,aw.HighlightOutline.Frame
+end
 
-aA=ac(ah.UICorner,"Squircle-Outline",{
-Size=UDim2.new(1,0,1,0),
+local function GetHover()
+if not aw.Hover then
+CreateLayer("Hover",au,4,{
 ImageTransparency=1,
-Visible=false,
-Active=false,
 ThemeTag={
 ImageColor3="Text",
 },
-Parent=au,
 },{
-ab("UIListLayout",{
-FillDirection="Horizontal",
-VerticalAlignment="Center",
-HorizontalAlignment="Center",
-Padding=UDim.new(0,8),
-}),
 ab("UIGradient",{
 Name="HoverGradient",
-Color=ColorSequence.new{
-ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),
-ColorSequenceKeypoint.new(0.5,Color3.new(1,1,1)),
-ColorSequenceKeypoint.new(1,Color3.new(1,1,1)),
-},
+Color=ColorSequence.new(Color3.new(1,1,1)),
 Transparency=NumberSequence.new{
 NumberSequenceKeypoint.new(0,1),
 NumberSequenceKeypoint.new(0.25,0.9),
@@ -30361,41 +30388,12 @@ NumberSequenceKeypoint.new(0.75,0.9),
 NumberSequenceKeypoint.new(1,1),
 },
 }),
-},nil,true)
+})
+end
+return aw.Hover.Frame
+end
 
-local aB,b=ac(ah.UICorner,"Squircle",{
-Size=UDim2.new(1,0,1,0),
-ImageTransparency=1,
-Active=false,
-ThemeTag={
-ImageColor3="Text",
-},
-Parent=au,
-},{
-ab("UIGradient",{
-Name="HoverGradient",
-Color=ColorSequence.new{
-ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),
-ColorSequenceKeypoint.new(0.5,Color3.new(1,1,1)),
-ColorSequenceKeypoint.new(1,Color3.new(1,1,1)),
-},
-Transparency=NumberSequence.new{
-NumberSequenceKeypoint.new(0,1),
-NumberSequenceKeypoint.new(0.25,0.9),
-NumberSequenceKeypoint.new(0.5,0.3),
-NumberSequenceKeypoint.new(0.75,0.9),
-NumberSequenceKeypoint.new(1,1),
-},
-}),
-ab("UIListLayout",{
-FillDirection="Horizontal",
-VerticalAlignment="Center",
-HorizontalAlignment="Center",
-Padding=UDim.new(0,8),
-}),
-},nil,true)
-
-local d,f=ac(ah.UICorner,"Squircle",{
+as,at=ac(ah.UICorner,"Squircle",{
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 ImageTransparency=ah.Color and 0.05 or(not ag.Window.NewElements and 0.93 or nil),
@@ -30414,7 +30412,6 @@ aa.Colors[ah.Color]
 )or typeof(ah.Color)=="Color3"and ah.Color)or nil,
 },{
 ah.UIElements.Container,
-au,
 ab("UIPadding",{
 PaddingTop=UDim.new(0,ah.UIPadding),
 PaddingLeft=UDim.new(0,ah.UIPadding),
@@ -30423,52 +30420,57 @@ PaddingBottom=UDim.new(0,ah.UIPadding),
 }),
 },true,true)
 
-ah.UIElements.Main=d
-ah.UIElements.Locked=av
+ah.UIElements.Main=as
 
 if ah.Hover then
-aa.AddSignal(d.MouseEnter,function()
+local az=0
+aa.AddSignal(as.MouseEnter,function()
 if am then
-
-ad(aB,0.12,{ImageTransparency=0.9}):Play()
-ad(aA,0.12,{ImageTransparency=0.8}):Play()
-
+az+=1
+local aA=GetHover()
+aA.Visible=true
+ad(aA,0.12,{ImageTransparency=0.9}):Play()
 end
 end)
-aa.AddSignal(d.MouseMoved,function(g)
-if am and d.AbsoluteSize.X>0 then
-local h=Vector2.new(((g-d.AbsolutePosition.X)/d.AbsoluteSize.X)-0.5,0)
-aB.HoverGradient.Offset=h
-aA.HoverGradient.Offset=h
+aa.AddSignal(as.MouseMoved,function(aA)
+if am and as.AbsoluteSize.X>0 then
+GetHover().HoverGradient.Offset=
+Vector2.new(((aA-as.AbsolutePosition.X)/as.AbsoluteSize.X)-0.5,0)
 end
 end)
-aa.AddSignal(d.InputEnded,function()
+aa.AddSignal(as.InputEnded,function()
 if am then
-
+az+=1
+local aA=az
+local aB=GetHover()
 ad(aB,0.12,{ImageTransparency=1}):Play()
-ad(aA,0.12,{ImageTransparency=1}):Play()
+task.delay(0.13,function()
+if aA==az then
+aB.Visible=false
+end
+end)
 end
 end)
 end
 
-function ah.SetTitle(g,h)
-ah.Title=h
-aq.Text=h
+function ah.SetTitle(az,aA)
+ah.Title=aA
+aq.Text=aA
 end
 
-function ah.SetDesc(g,h)
-ah.Desc=h
-ar.Text=h or""
-if not h then
+function ah.SetDesc(az,aA)
+ah.Desc=aA
+ar.Text=aA or""
+if not aA then
 ar.Visible=false
 elseif not ar.Visible then
 ar.Visible=true
 end
 end
 
-function ah.Colorize(g,h,i)
+function ah.Colorize(az,aA,aB)
 if ah.Color then
-h[i]=typeof(ah.Color)=="string"
+aA[aB]=typeof(ah.Color)=="string"
 and GetTextColorForHSB(Color3.fromHex(aa.Colors[ah.Color]))
 or typeof(ah.Color)=="Color3"and GetTextColorForHSB(ah.Color)
 or nil
@@ -30494,18 +30496,18 @@ end
 
 
 
-function ah.SetThumbnail(g,h,i)
-ah.Thumbnail=h
-if i then
-ah.ThumbnailSize=i
-al=i
+function ah.SetThumbnail(az,aA,aB)
+ah.Thumbnail=aA
+if aB then
+ah.ThumbnailSize=aB
+al=aB
 end
 
 if ao then
-if h then
+if aA then
 ao:Destroy()
 ao=aa.Image(
-h,
+aA,
 ah.Title,
 ah.UICorner-3,
 ag.Window.Folder,
@@ -30516,8 +30518,8 @@ ah.IconThemed
 if ao then
 ao.Size=UDim2.new(1,0,0,al)
 ao.Parent=ah.UIElements.Container
-local l=ah.UIElements.Container:FindFirstChild"UIListLayout"
-if l then
+local b=ah.UIElements.Container:FindFirstChild"UIListLayout"
+if b then
 ao.LayoutOrder=-1
 end
 end
@@ -30525,9 +30527,9 @@ else
 ao.Visible=false
 end
 else
-if h then
+if aA then
 ao=aa.Image(
-h,
+aA,
 ah.Title,
 ah.UICorner-3,
 ag.Window.Folder,
@@ -30538,8 +30540,8 @@ ah.IconThemed
 if ao then
 ao.Size=UDim2.new(1,0,0,al)
 ao.Parent=ah.UIElements.Container
-local l=ah.UIElements.Container:FindFirstChild"UIListLayout"
-if l then
+local b=ah.UIElements.Container:FindFirstChild"UIListLayout"
+if b then
 ao.LayoutOrder=-1
 end
 end
@@ -30547,22 +30549,22 @@ end
 end
 end
 
-function ah.SetImage(g,h,i)
-ah.Image=h
-if i then
-ah.ImageSize=i
-ak=i
+function ah.SetImage(az,aA,aB)
+ah.Image=aA
+if aB then
+ah.ImageSize=aB
+ak=aB
 end
 
-if h then
-local l=ap and ap.Parent or ah.UIElements.Container.TitleFrame
+if aA then
+local b=ap and ap.Parent or ah.UIElements.Container.TitleFrame
 if ap then
 ap:Destroy()
 end
 
 ap=aa.Image(
-h,
-h,
+aA,
+aA,
 ah.UICorner-3,
 ag.Window.Folder,
 "Image",
@@ -30577,7 +30579,7 @@ ap.ImageLabel.ImageColor3=GetTextColorForHSB(ah.Color)
 end
 
 ap.Visible=true
-ap.Parent=l
+ap.Parent=b
 ap.LayoutOrder=-99
 
 ap.Size=UDim2.new(0,ak,0,ak)
@@ -30593,25 +30595,29 @@ end
 ah.UIElements.Container.TitleFrame.TitleFrame.Size=UDim2.new(1,-an,1,0)
 end
 
-function ah.Destroy(g)
-d:Destroy()
+function ah.Destroy(az)
+as:Destroy()
 end
 
-function ah.Lock(g,h)
+function ah.Lock(az,aA)
 am=false
-av.Active=true
-av.Visible=true
-at.Text=h or"Locked"
+local aB=GetLocked()
+aB.Active=true
+aB.Visible=true
+ax.Text=aA or"Locked"
 end
 
-function ah.Unlock(g)
+function ah.Unlock(az)
 am=true
-av.Active=false
-av.Visible=false
+if aw.Locked then
+aw.Locked.Frame.Active=false
+aw.Locked.Frame.Visible=false
+end
 end
 
-function ah.Highlight(g)
-local h=ab("UIGradient",{
+function ah.Highlight(az)
+local aA,aB=GetHighlight()
+local b=ab("UIGradient",{
 Color=ColorSequence.new{
 ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),
 ColorSequenceKeypoint.new(0.5,Color3.new(1,1,1)),
@@ -30626,10 +30632,10 @@ NumberSequenceKeypoint.new(1,1),
 },
 Rotation=0,
 Offset=Vector2.new(-1,0),
-Parent=ax,
+Parent=aB,
 })
 
-local i=ab("UIGradient",{
+local d=ab("UIGradient",{
 Color=ColorSequence.new{
 ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),
 ColorSequenceKeypoint.new(0.5,Color3.new(1,1,1)),
@@ -30644,44 +30650,49 @@ NumberSequenceKeypoint.new(1,1),
 },
 Rotation=0,
 Offset=Vector2.new(-1,0),
-Parent=ay,
+Parent=aA,
 })
 
-ax.ImageTransparency=0.65
-ay.ImageTransparency=0.88
+aB.Visible=true
+aA.Visible=true
+aB.ImageTransparency=0.65
+aA.ImageTransparency=0.88
 
-ad(h,0.75,{
+ad(b,0.75,{
 Offset=Vector2.new(1,0),
 }):Play()
 
-ad(i,0.75,{
+ad(d,0.75,{
 Offset=Vector2.new(1,0),
 }):Play()
 
 task.spawn(function()
 task.wait(0.75)
-ax.ImageTransparency=1
-ay.ImageTransparency=1
-h:Destroy()
-i:Destroy()
+aB.ImageTransparency=1
+aA.ImageTransparency=1
+aB.Visible=false
+aA.Visible=false
+b:Destroy()
+d:Destroy()
 end)
 end
 
-function ah.UpdateShape(g)
+function ah.UpdateShape(az)
 if ag.Window.NewElements then
-local h=aa:GetElementPosition(
-g.Elements,
+local aA=aa:GetElementPosition(
+az.Elements,
 ah.Index,
 ag.ParentConfig.ParentTable.__type=="HStack"or ag.ParentConfig.ParentTable.__type=="Group"
 )
 
-if h and d then
-f:SetType(h)
-aw:SetType(h)
-az:SetType(h)
-
-b:SetType(h)
-
+if aA and as then
+au=aA
+at:SetType(aA)
+for aB,b in ipairs{"Locked","Highlight","Hover"}do
+if aw[b]then
+aw[b].Table:SetType(aA)
+end
+end
 end
 end
 end
@@ -31059,32 +31070,9 @@ local av=ar.Size.X.Offset
 
 function am.Set(aw,ax,ay,az)
 if not az then
-if ax then
 ad(ar.Frame,0.35,{
-Position=UDim2.new(0,av-au-2,0.5,0),
+Position=UDim2.new(0,ax and av-au-2 or 2,0.5,0),
 },Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
-ab.SetThemeTag(ar.Frame.Bar.Highlight.Glass,{ImageColor3="Toggle"},0.15)
-
-ad(
-ar.Frame.Bar.Highlight.Glass,
-0.15,
-{ImageTransparency=0},
-Enum.EasingStyle.Quint,
-Enum.EasingDirection.Out
-):Play()
-else
-ad(ar.Frame,0.35,{
-Position=UDim2.new(0,2,0.5,0),
-},Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
-ab.SetThemeTag(ar.Frame.Bar.Highlight.Glass,{ImageColor3="Text"},0.15)
-ad(
-ar.Frame.Bar.Highlight.Glass,
-0.15,
-{ImageTransparency=0.85},
-Enum.EasingStyle.Quint,
-Enum.EasingDirection.Out
-):Play()
-end
 else
 if ax then
 ar.Frame.Position=UDim2.new(0,av-au-2,0.5,0)
@@ -31181,7 +31169,7 @@ if as then
 as:Disconnect()
 end
 
-as=ae.InputChanged:Connect(function(f)
+as=ab.AddSignal(ae.InputChanged,function(f)
 if not al.Window.IsToggleDragging then
 return
 end
@@ -31221,7 +31209,7 @@ if at then
 at:Disconnect()
 end
 
-at=ae.InputEnded:Connect(function(f)
+at=ab.AddSignal(ae.InputEnded,function(f)
 if not al.Window.IsToggleDragging then
 return
 end
@@ -31555,6 +31543,7 @@ Step=ak.Step or 1,
 Callback=ak.Callback or function()end,
 UIElements={},
 IsFocusing=false,
+IsDragging=false,
 
 Width=ak.Width or 130,
 TextBoxWidth=ak.Window.NewElements and 40 or 30,
@@ -31759,10 +31748,11 @@ function al.Set(az,aA,aB)
 if as then
 if
 not al.IsFocusing
-and not ai
+and not al.IsDragging
 and(
 not aB
-or(
+or not ai
+and(
 aB.UserInputType==Enum.UserInputType.MouseButton1
 or aB.UserInputType==Enum.UserInputType.Touch
 )
@@ -31772,6 +31762,7 @@ if aB then
 am=(aB.UserInputType==Enum.UserInputType.Touch)
 ay.ScrollingEnabled=false
 ai=true
+al.IsDragging=true
 
 local b=am and aB.Position.X or ac:GetMouseLocation().X
 local d=math.clamp(
@@ -31794,7 +31785,7 @@ aq=aA
 ae.SafeCallback(al.Callback,FormatValue(aA))
 end
 
-an=ad.RenderStepped:Connect(function()
+an=ae.AddSignal(ad.RenderStepped,function()
 local f=am and aB.Position.X or ac:GetMouseLocation().X
 local g=math.clamp(
 (f-al.UIElements.SliderIcon.AbsolutePosition.X)
@@ -31817,7 +31808,7 @@ end
 end)
 
 
-ao=ac.InputEnded:Connect(function(f)
+ao=ae.AddSignal(ac.InputEnded,function(f)
 if
 (
 f.UserInputType==Enum.UserInputType.MouseButton1
@@ -31827,6 +31818,7 @@ then
 an:Disconnect()
 ao:Disconnect()
 ai=false
+al.IsDragging=false
 ay.ScrollingEnabled=true
 
 ak.WindUI.CurrentInput=nil
@@ -32604,6 +32596,8 @@ local am=0.67
 function aa.New(an,ao,ap,aq)
 local ar={}
 local as,at,au=false,0,0
+local av=false
+local aw
 
 if not ao.Callback then
 aq="Menu"
@@ -32682,19 +32676,19 @@ UDim2.fromOffset(0,ao.UIElements.UIListLayout.AbsoluteContentSize.Y)
 end
 
 local function RecalculateListSize()
-local av=an.WindUI.DropdownGui.AbsoluteSize.Y
+local ax=an.WindUI.DropdownGui.AbsoluteSize.Y
 
-local aw=ao.UIElements.UIListLayout.AbsoluteContentSize.Y/an.UIScale
-local ax=ao.SearchBarEnabled and(ap.SearchBarHeight+(ap.MenuPadding*3))
+local ay=ao.UIElements.UIListLayout.AbsoluteContentSize.Y/an.UIScale
+local az=ao.SearchBarEnabled and(ap.SearchBarHeight+(ap.MenuPadding*3))
 or(ap.MenuPadding*2)
-local ay=aw+ax
+local aA=ay+az
 
-if ay>av then
+if aA>ax then
 ao.UIElements.MenuCanvas.Size=
-UDim2.fromOffset(ao.UIElements.MenuCanvas.AbsoluteSize.X,av)
+UDim2.fromOffset(ao.UIElements.MenuCanvas.AbsoluteSize.X,ax)
 else
 ao.UIElements.MenuCanvas.Size=
-UDim2.fromOffset(ao.UIElements.MenuCanvas.AbsoluteSize.X,ay)
+UDim2.fromOffset(ao.UIElements.MenuCanvas.AbsoluteSize.X,aA)
 end
 end
 
@@ -32706,205 +32700,271 @@ end)
 
 local function UpdatePosition()
 if as or an.Window.Destroyed or not ao.UIElements.MenuCanvas.Visible then return end
-local av=ao.UIElements.Dropdown or ao.DropdownFrame.UIElements.Main
-local aw=ao.UIElements.MenuCanvas
+local ax=ao.UIElements.Dropdown or ao.DropdownFrame.UIElements.Main
+local ay=ao.UIElements.MenuCanvas
 
-local ax=ag.ViewportSize.Y
--(av.AbsolutePosition.Y+av.AbsoluteSize.Y)
+local az=ag.ViewportSize.Y
+-(ax.AbsolutePosition.Y+ax.AbsoluteSize.Y)
 -ap.MenuPadding
 -54
-local ay=aw.AbsoluteSize.Y+ap.MenuPadding
+local aA=ay.AbsoluteSize.Y+ap.MenuPadding
 
-local az=-54
-if ax<ay then
-az=ay-ax-54
+local aB=-54
+if az<aA then
+aB=aA-az-54
 end
 
-aw.Position=UDim2.new(
+ay.Position=UDim2.new(
 0,
-av.AbsolutePosition.X+av.AbsoluteSize.X,
+ax.AbsolutePosition.X+ax.AbsoluteSize.X,
 0,
-av.AbsolutePosition.Y+av.AbsoluteSize.Y-az+(ap.MenuPadding*2)
+ax.AbsolutePosition.Y+ax.AbsoluteSize.Y-aB+(ap.MenuPadding*2)
 )
 end
 
-local av
+local ax
 
-function ar.Display(aw)
-local ax=ao.Values
-local ay=""
+function ar.Display(ay)
+local az=ao.Values
+local aA=""
 
 if ao.Multi then
-local az={}
+local aB={}
 if typeof(ao.Value)=="table"then
-for aA,aB in ipairs(ao.Value)do
-local b=typeof(aB)=="table"and aB.Title or aB
-az[b]=true
+for b,d in ipairs(ao.Value)do
+local f=typeof(d)=="table"and d.Title or d
+aB[f]=true
 end
 end
 
-for aA,aB in ipairs(ax)do
-local b=typeof(aB)=="table"and aB.Title or aB
-if az[b]then
-ay=ay..b..", "
+for b,d in ipairs(az)do
+local f=typeof(d)=="table"and d.Title or d
+if aB[f]then
+aA=aA..f..", "
 end
 end
 
-if#ay>0 then
-ay=ay:sub(1,#ay-2)
+if#aA>0 then
+aA=aA:sub(1,#aA-2)
 end
 else
-ay=typeof(ao.Value)=="table"and(ao.Value.Title or ao.Value[1])
+aA=typeof(ao.Value)=="table"and(ao.Value.Title or ao.Value[1])
 or ao.Value
 or""
 end
 
 if ao.UIElements.Dropdown then
-ao.UIElements.Dropdown.Frame.Frame.TextLabel.Text=(ay==""and"--"or ay)
+ao.UIElements.Dropdown.Frame.Frame.TextLabel.Text=(aA==""and"--"or aA)
 end
 end
 
-local function Callback(aw,ax)
+local function Callback(ay,az)
 at+=1
-local ay=at
+local aA=at
 ar:Display()
-if ax or ao.Locked or as then return end
-local az=ao.Callback or aw
-local aA=ao.Value
-if ao.Multi and typeof(aA)=="table"then aA=table.clone(aA)end
-if az then
+if az or ao.Locked or as then return end
+local aB=ao.Callback or ay
+local b=ao.Value
+if ao.Multi and typeof(b)=="table"then b=table.clone(b)end
+if aB then
 task.spawn(function()
-if as or an.Window.Destroyed or ao.Locked or ay~=at then return end
-aj.SafeCallback(az,aA)
+if as or an.Window.Destroyed or ao.Locked or aA~=at then return end
+aj.SafeCallback(aB,b)
 end)
 end
 end
 
-function ar.LockValues(aw,ax)
-if not ax then
+function ar.LockValues(ay,az)
+if not az then
 return
 end
 
-for ay,az in next,ao.Tabs do
-if az and az.UIElements and az.UIElements.TabItem then
-local aA=az.Name
-local aB=false
+for aA,aB in next,ao.Tabs do
+if aB and aB.UIElements and aB.UIElements.TabItem then
+local b=aB.Name
+local d=false
 
-for b,d in next,ax do
-if aA==d then
-aB=true
+for f,g in next,az do
+if b==g then
+d=true
 break
 end
 end
 
-if aB then
-al(az.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+if d then
+al(aB.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
-al(az.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.6}):Play()
-if az.UIElements.TabIcon then
-al(az.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.6}):Play()
+al(aB.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.6}):Play()
+if aB.UIElements.TabIcon then
+al(aB.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.6}):Play()
 end
 
-az.UIElements.TabItem.Active=false
-az.Locked=true
+aB.UIElements.TabItem.Active=false
+aB.Locked=true
 else
-if az.Selected then
-al(az.UIElements.TabItem,0.1,{ImageTransparency=am}):Play()
+if aB.Selected then
+al(aB.UIElements.TabItem,0.1,{ImageTransparency=am}):Play()
 
-al(az.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if az.UIElements.TabIcon then
-al(az.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+al(aB.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if aB.UIElements.TabIcon then
+al(aB.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
 else
-al(az.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+al(aB.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
 al(
-az.UIElements.TabItem.Frame.Title.TextLabel,
+aB.UIElements.TabItem.Frame.Title.TextLabel,
 0.1,
 {TextTransparency=aq=="Dropdown"and 0.4 or 0.05}
 ):Play()
-if az.UIElements.TabIcon then
+if aB.UIElements.TabIcon then
 al(
-az.UIElements.TabIcon.ImageLabel,
+aB.UIElements.TabIcon.ImageLabel,
 0.1,
 {ImageTransparency=aq=="Dropdown"and 0.2 or 0}
 ):Play()
 end
 end
 
-az.UIElements.TabItem.Active=true
-az.Locked=false
+aB.UIElements.TabItem.Active=true
+aB.Locked=false
 end
 end
 end
 end
 
-function ar.Refresh(aw,ax,ay)
+local function SyncSelection()
+if ao.Multi and typeof(ao.Value)=="string"then
+for ay,az in ipairs(ao.Values)do
+if(typeof(az)=="table"and az.Title or az)==ao.Value then
+ao.Value={az}
+break
+end
+end
+end
+local ay={}
+if ao.Multi and typeof(ao.Value)=="table"then
+for az,aA in ipairs(ao.Value)do
+ay[typeof(aA)=="table"and aA.Title or aA]=true
+end
+end
+local az=typeof(ao.Value)=="table"and ao.Value.Title or ao.Value
+for aA,aB in pairs(ao.Tabs)do
+local b=ao.Multi and ay[aB.Name]==true or(not ao.Multi and az==aB.Name)
+if aB.Selected~=b then
+aB.Selected=b
+if not aB.Locked then
+aB.UIElements.TabItem.ImageTransparency=b and am or 1
+aB.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=b and 0 or 0.4
+if aB.UIElements.TabIcon then
+aB.UIElements.TabIcon.ImageLabel.ImageTransparency=b and 0 or 0.2
+end
+end
+end
+end
+end
+
+
+
+local function SameValues(ay)
+if not aw or type(ay)~="table"then
+return false
+end
+local az=0
+for aA,aB in next,ay do
+if type(aB)=="table"or aw[aA]~=aB then
+return false
+end
+az+=1
+end
+for aA in next,aw do
+az-=1
+end
+if az~=0 then
+return false
+end
+for aA,aB in next,ao.Tabs do
+if aB.Locked then
+return false
+end
+end
+return true
+end
+
+function ar.Refresh(ay,az,aA)
 if as or an.Window.Destroyed then
 return
 end
 
-for az,aA in next,ao.UIElements.Menu.Frame.ScrollingFrame:GetChildren()do
-if not aA:IsA"UIListLayout"then
-aA:Destroy()
+if SameValues(az)then
+ao.Values=az
+SyncSelection()
+Callback(nil,aA)
+return
+end
+aw=table.clone(az)
+
+for aB,b in next,ao.UIElements.Menu.Frame.ScrollingFrame:GetChildren()do
+if not b:IsA"UIListLayout"then
+b:Destroy()
 end
 end
 
 ao.Tabs={}
-ao.Values=ax
+ao.Values=az
 
 if ao.SearchBarEnabled then
-if not av then
-av=ai("Search...","search",ao.UIElements.Menu,nil,function(az)
-for aA,aB in next,ao.Tabs do
-if string.find(string.lower(aB.Name),string.lower(az),1,true)then
-aB.UIElements.TabItem.Visible=true
+if not ax then
+ax=ai("Search...","search",ao.UIElements.Menu,nil,function(aB)
+for b,d in next,ao.Tabs do
+if string.find(string.lower(d.Name),string.lower(aB),1,true)then
+d.UIElements.TabItem.Visible=true
 else
-aB.UIElements.TabItem.Visible=false
+d.UIElements.TabItem.Visible=false
 end
 end
 RecalculateListSize()
 RecalculateCanvasSize()
 end,true)
-av.Size=UDim2.new(1,0,0,ap.SearchBarHeight)
-av.Position=UDim2.new(0,0,0,0)
-av.Name="SearchBar"
+ax.Size=UDim2.new(1,0,0,ap.SearchBarHeight)
+ax.Position=UDim2.new(0,0,0,0)
+ax.Name="SearchBar"
 end
 end
 
-for az,aA in next,ax do
-if aA.Type~="Divider"then
-local aB={
-Name=typeof(aA)=="table"and aA.Title or aA,
-Desc=typeof(aA)=="table"and aA.Desc or nil,
-Icon=typeof(aA)=="table"and aA.Icon or nil,
-IconSize=typeof(aA)=="table"and aA.IconSize or nil,
-Original=aA,
+for aB,b in next,az do
+if b.Type~="Divider"then
+local d={
+Name=typeof(b)=="table"and b.Title or b,
+Desc=typeof(b)=="table"and b.Desc or nil,
+Icon=typeof(b)=="table"and b.Icon or nil,
+IconSize=typeof(b)=="table"and b.IconSize or nil,
+Original=b,
 Selected=false,
-Locked=typeof(aA)=="table"and aA.Locked or false,
+Locked=typeof(b)=="table"and b.Locked or false,
 UIElements={},
 }
-local b
-if aB.Icon then
-b=aj.Image(aB.Icon,aB.Icon,0,an.Window.Folder,"Dropdown",true)
-b.Size=
-UDim2.new(0,aB.IconSize or ap.TabIcon,0,aB.IconSize or ap.TabIcon)
-b.ImageLabel.ImageTransparency=aq=="Dropdown"and 0.2 or 0
-aB.UIElements.TabIcon=b
+local f
+if d.Icon then
+f=aj.Image(d.Icon,d.Icon,0,an.Window.Folder,"Dropdown",true)
+f.Size=
+UDim2.new(0,d.IconSize or ap.TabIcon,0,d.IconSize or ap.TabIcon)
+f.ImageLabel.ImageTransparency=aq=="Dropdown"and 0.2 or 0
+d.UIElements.TabIcon=f
 end
-aB.UIElements.TabItem=aj.NewRoundFrame(
+d.UIElements.TabItem=aj.NewRoundFrame(
 ap.MenuCorner-ap.MenuPadding,
 "Squircle",
 {
 Size=UDim2.new(1,0,0,36),
-AutomaticSize=aB.Desc and"Y",
+AutomaticSize=d.Desc and"Y",
 ImageTransparency=1,
 Parent=ao.UIElements.Menu.Frame.ScrollingFrame,
 
 ThemeTag={
 ImageColor3="DropdownTabBackground",
 },
-Active=not aB.Locked,
+Active=not d.Locked,
 },
 {
 aj.NewRoundFrame(ap.MenuCorner-ap.MenuPadding,"Glass-1.4",{
@@ -32947,15 +33007,15 @@ PaddingBottom=UDim.new(0,ap.TabPadding),
 ak("UICorner",{
 CornerRadius=UDim.new(0,ap.MenuCorner-ap.MenuPadding),
 }),
-b,
+f,
 ak("Frame",{
-Size=UDim2.new(1,b and-ap.TabPadding-ap.TabIcon or 0,0,0),
+Size=UDim2.new(1,f and-ap.TabPadding-ap.TabIcon or 0,0,0),
 BackgroundTransparency=1,
 AutomaticSize="Y",
 Name="Title",
 },{
 ak("TextLabel",{
-Text=aB.Name,
+Text=d.Name,
 TextXAlignment="Left",
 FontFace=Font.new(aj.Font,Enum.FontWeight.Medium),
 ThemeTag={
@@ -32970,7 +33030,7 @@ AutomaticSize="Y",
 Size=UDim2.new(1,0,0,0),
 }),
 ak("TextLabel",{
-Text=aB.Desc or"",
+Text=d.Desc or"",
 TextXAlignment="Left",
 FontFace=Font.new(aj.Font,Enum.FontWeight.Regular),
 ThemeTag={
@@ -32984,7 +33044,7 @@ LayoutOrder=999,
 AutomaticSize="Y",
 TextWrapped=true,
 Size=UDim2.new(1,0,0,0),
-Visible=aB.Desc and true or false,
+Visible=d.Desc and true or false,
 Name="Desc",
 }),
 ak("UIListLayout",{
@@ -32997,21 +33057,21 @@ FillDirection="Vertical",
 true
 )
 
-if aB.Locked then
-aB.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0.6
-if aB.UIElements.TabIcon then
-aB.UIElements.TabIcon.ImageLabel.ImageTransparency=0.6
+if d.Locked then
+d.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0.6
+if d.UIElements.TabIcon then
+d.UIElements.TabIcon.ImageLabel.ImageTransparency=0.6
 end
 end
 
 if ao.Multi and typeof(ao.Value)=="string"then
-for d,f in next,ao.Values do
-if typeof(f)=="table"then
-if f.Title==ao.Value then
-ao.Value={f}
+for g,h in next,ao.Values do
+if typeof(h)=="table"then
+if h.Title==ao.Value then
+ao.Value={h}
 end
 else
-if f==ao.Value then
+if h==ao.Value then
 ao.Value={ao.Value}
 end
 end
@@ -33019,111 +33079,114 @@ end
 end
 
 if ao.Multi then
-local d=false
+local g=false
 if typeof(ao.Value)=="table"then
-for f,g in ipairs(ao.Value)do
-local h=typeof(g)=="table"and g.Title or g
-if h==aB.Name then
-d=true
+for h,i in ipairs(ao.Value)do
+local l=typeof(i)=="table"and i.Title or i
+if l==d.Name then
+g=true
 break
 end
 end
 end
-aB.Selected=d
+d.Selected=g
 else
-local d=typeof(ao.Value)=="table"and ao.Value.Title or ao.Value
-aB.Selected=d==aB.Name
+local g=typeof(ao.Value)=="table"and ao.Value.Title or ao.Value
+d.Selected=g==d.Name
 end
 
-if aB.Selected and not aB.Locked then
-aB.UIElements.TabItem.ImageTransparency=am
+if d.Selected and not d.Locked then
+d.UIElements.TabItem.ImageTransparency=am
 
-aB.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0
-if aB.UIElements.TabIcon then
-aB.UIElements.TabIcon.ImageLabel.ImageTransparency=0
+d.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=0
+if d.UIElements.TabIcon then
+d.UIElements.TabIcon.ImageLabel.ImageTransparency=0
 end
 end
 
-ao.Tabs[az]=aB
+ao.Tabs[aB]=d
 
 if aq=="Dropdown"then
-aj.AddSignal(aB.UIElements.TabItem.MouseButton1Click,function()
-if ao.Locked or aB.Locked then
+aj.AddSignal(d.UIElements.TabItem.MouseButton1Click,function()
+if ao.Locked or d.Locked then
 return
 end
 
 if ao.Multi then
-if not aB.Selected then
-aB.Selected=true
+if not d.Selected then
+d.Selected=true
 al(
-aB.UIElements.TabItem,
+d.UIElements.TabItem,
 0.1,
 {ImageTransparency=am}
 ):Play()
 
-al(aB.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if aB.UIElements.TabIcon then
-al(aB.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+al(d.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if d.UIElements.TabIcon then
+al(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
-table.insert(ao.Value,aB.Original)
+table.insert(ao.Value,d.Original)
 else
 if not ao.AllowNone and#ao.Value==1 then
 return
 end
-aB.Selected=false
-al(aB.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+d.Selected=false
+al(d.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
-al(aB.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.4}):Play()
-if aB.UIElements.TabIcon then
-al(aB.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
+al(d.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0.4}):Play()
+if d.UIElements.TabIcon then
+al(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
 end
 
-for d,f in next,ao.Value do
-if typeof(f)=="table"and(f.Title==aB.Name)or(f==aB.Name)then
-table.remove(ao.Value,d)
+for g,h in next,ao.Value do
+if typeof(h)=="table"and(h.Title==d.Name)or(h==d.Name)then
+table.remove(ao.Value,g)
 break
 end
 end
 end
 else
-for d,f in next,ao.Tabs do
-al(f.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
+for g,h in next,ao.Tabs do
+if not h.Selected then
+continue
+end
+al(h.UIElements.TabItem,0.1,{ImageTransparency=1}):Play()
 
 al(
-f.UIElements.TabItem.Frame.Title.TextLabel,
+h.UIElements.TabItem.Frame.Title.TextLabel,
 0.1,
 {TextTransparency=0.4}
 ):Play()
-if f.UIElements.TabIcon then
-al(f.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
+if h.UIElements.TabIcon then
+al(h.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0.2}):Play()
 end
-f.Selected=false
+h.Selected=false
 end
-aB.Selected=true
-al(aB.UIElements.TabItem,0.1,{ImageTransparency=am}):Play()
+d.Selected=true
+al(d.UIElements.TabItem,0.1,{ImageTransparency=am}):Play()
 
-al(aB.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
-if aB.UIElements.TabIcon then
-al(aB.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
+al(d.UIElements.TabItem.Frame.Title.TextLabel,0.1,{TextTransparency=0}):Play()
+if d.UIElements.TabIcon then
+al(d.UIElements.TabIcon.ImageLabel,0.1,{ImageTransparency=0}):Play()
 end
-ao.Value=aB.Original
+ao.Value=d.Original
 end
 Callback()
 end)
 elseif aq=="Menu"then
-if not aB.Locked then
-aj.AddSignal(aB.UIElements.TabItem.MouseEnter,function()
-al(aB.UIElements.TabItem,0.08,{ImageTransparency=am}):Play()
+if not d.Locked then
+aj.AddSignal(d.UIElements.TabItem.MouseEnter,function()
+al(d.UIElements.TabItem,0.08,{ImageTransparency=am}):Play()
 end)
-aj.AddSignal(aB.UIElements.TabItem.InputEnded,function()
-al(aB.UIElements.TabItem,0.08,{ImageTransparency=1}):Play()
+aj.AddSignal(d.UIElements.TabItem.InputEnded,function()
+al(d.UIElements.TabItem,0.08,{ImageTransparency=1}):Play()
 end)
 end
-aj.AddSignal(aB.UIElements.TabItem.MouseButton1Click,function()
-if ao.Locked or aB.Locked then
+aj.AddSignal(d.UIElements.TabItem.MouseButton1Click,function()
+if ao.Locked or d.Locked then
 return
 end
-Callback(aA.Callback or function()end)
+Callback(b.Callback or function()end)
 end)
 end
 
@@ -33149,15 +33212,15 @@ ao.UIElements.MenuCanvas.Size.Y.Offset
 )
 RecalculateCanvasSize()
 RecalculateListSize()
-Callback(nil,ay)
+Callback(nil,aA)
 end
 
 ar:Refresh(ao.Values,ao.SuppressInitialCallback)
 
-function ar.Select(aw,ax,ay)
+function ar.Select(ay,az,aA)
 if as or an.Window.Destroyed then return end
-if ax then
-ao.Value=ax
+if az then
+ao.Value=az
 else
 if ao.Multi then
 ao.Value={}
@@ -33165,44 +33228,18 @@ else
 ao.Value=nil
 end
 end
-if ao.Multi and typeof(ao.Value)=="string"then
-for az,aA in ipairs(ao.Values)do
-if(typeof(aA)=="table"and aA.Title or aA)==ao.Value then
-ao.Value={aA}
-break
-end
-end
-end
-local az={}
-if ao.Multi and typeof(ao.Value)=="table"then
-for aA,aB in ipairs(ao.Value)do
-az[typeof(aB)=="table"and aB.Title or aB]=true
-end
-end
-local aA=typeof(ao.Value)=="table"and ao.Value.Title or ao.Value
-for aB,b in pairs(ao.Tabs)do
-local d=ao.Multi and az[b.Name]==true or(not ao.Multi and aA==b.Name)
-if b.Selected~=d then
-b.Selected=d
-if not b.Locked then
-b.UIElements.TabItem.ImageTransparency=d and am or 1
-b.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency=d and 0 or 0.4
-if b.UIElements.TabIcon then
-b.UIElements.TabIcon.ImageLabel.ImageTransparency=d and 0 or 0.2
-end
-end
-end
-end
-Callback(nil,ay)
+SyncSelection()
+Callback(nil,aA)
 end
 
 RecalculateListSize()
 RecalculateCanvasSize()
 
-function ar.Open(aw)
+function ar.Open(ay)
 if not as and not ao.Locked then
 au+=1
-local ax=au
+local az=au
+av=true
 ao.UIElements.Menu.Visible=true
 ao.UIElements.MenuCanvas.Visible=true
 ao.UIElements.MenuCanvas.Active=true
@@ -33214,7 +33251,7 @@ ImageTransparency=0,
 
 task.spawn(function()
 task.wait(0.1)
-if as or an.Window.Destroyed or ax~=au or ao.Locked then
+if as or an.Window.Destroyed or az~=au or ao.Locked then
 return
 end
 ao.Opened=true
@@ -33224,10 +33261,11 @@ UpdatePosition()
 end
 end
 
-function ar.Close(aw)
+function ar.Close(ay)
 if as then return end
 au+=1
-local ax=au
+local az=au
+av=false
 ao.Opened=false
 
 al(ao.UIElements.Menu,0.25,{
@@ -33237,13 +33275,13 @@ ImageTransparency=1,
 
 task.spawn(function()
 task.wait(0.1)
-if as or an.Window.Destroyed or ax~=au then return end
+if as or an.Window.Destroyed or az~=au then return end
 ao.UIElements.Menu.Visible=false
 end)
 
 task.spawn(function()
 task.wait(0.25)
-if as or an.Window.Destroyed or ax~=au then return end
+if as or an.Window.Destroyed or az~=au then return end
 ao.UIElements.MenuCanvas.Visible=false
 ao.UIElements.MenuCanvas.Active=false
 end)
@@ -33255,33 +33293,37 @@ ao.UIElements.Dropdown and ao.UIElements.Dropdown.MouseButton1Click
 or ao.DropdownFrame.UIElements.Main.MouseButton1Click
 ),
 function()
+if av then
+ar:Close()
+else
 ar:Open()
+end
 end
 )
 
-local aw=aj.AddGlobalInputBegan(function(aw)
+local ay=aj.AddGlobalInputBegan(function(ay)
 if
-aw.UserInputType==Enum.UserInputType.MouseButton1
-or aw.UserInputType==Enum.UserInputType.Touch
+ay.UserInputType==Enum.UserInputType.MouseButton1
+or ay.UserInputType==Enum.UserInputType.Touch
 then
-local ax=ao.UIElements.MenuCanvas
-local ay,az=ax.AbsolutePosition,ax.AbsoluteSize
+local az=ao.UIElements.MenuCanvas
+local aA,aB=az.AbsolutePosition,az.AbsoluteSize
 
-local aA=ao.UIElements.Dropdown or ao.DropdownFrame.UIElements.Main
-local aB=aA.AbsolutePosition
-local b=aA.AbsoluteSize
+local b=ao.UIElements.Dropdown or ao.DropdownFrame.UIElements.Main
+local d=b.AbsolutePosition
+local f=b.AbsoluteSize
 
-local d=af.X>=aB.X
-and af.X<=aB.X+b.X
-and af.Y>=aB.Y
-and af.Y<=aB.Y+b.Y
+local g=af.X>=d.X
+and af.X<=d.X+f.X
+and af.Y>=d.Y
+and af.Y<=d.Y+f.Y
 
-local f=af.X>=ay.X
-and af.X<=ay.X+az.X
-and af.Y>=ay.Y
-and af.Y<=ay.Y+az.Y
+local h=af.X>=aA.X
+and af.X<=aA.X+aB.X
+and af.Y>=aA.Y
+and af.Y<=aA.Y+aB.Y
 
-if an.Window.CanDropdown and ao.Opened and not d and not f then
+if an.Window.CanDropdown and ao.Opened and not g and not h then
 ar:Close()
 end
 end
@@ -33293,12 +33335,12 @@ or ao.DropdownFrame.UIElements.Main:GetPropertyChangedSignal"AbsolutePosition",
 UpdatePosition
 )
 
-function ar.Destroy(ax)
+function ar.Destroy(az)
 if as then return end
 as=true
 at+=1
 au+=1
-aw:Disconnect()
+ay:Disconnect()
 ao.UIElements.MenuCanvas:Destroy()
 end
 
@@ -37900,13 +37942,26 @@ end
 
 local m
 if az.User then
-local function GetUserThumb()local
-p=ak:GetUserThumbnailAsync(
-az.User.Anonymous and 1 or ak.LocalPlayer.UserId,
-Enum.ThumbnailType.HeadShot,
-Enum.ThumbnailSize.Size420x420
-)
-return p
+
+
+local function GetUserThumb()
+local p=ak.LocalPlayer
+local r=az.User.Anonymous and 1 or p and p.UserId
+if not az.User.Enabled or not r then
+return""
+end
+return string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150",r)
+end
+local function GetDisplayName()
+return az.User.Anonymous and"Anonymous"or ak.LocalPlayer and ak.LocalPlayer.DisplayName or""
+end
+local function GetUserName()
+return az.User.Anonymous and"anonymous"or ak.LocalPlayer and ak.LocalPlayer.Name or""
+end
+local function UpdateUser()
+m.UserIcon.ImageLabel.Image=GetUserThumb()
+m.UserIcon.Frame.DisplayName.Text=GetDisplayName()
+m.UserIcon.Frame.UserName.Text=GetUserName()
 end
 
 m=ao("TextButton",{
@@ -37969,7 +38024,7 @@ AutomaticSize="XY",
 BackgroundTransparency=1,
 },{
 ao("TextLabel",{
-Text=az.User.Anonymous and"Anonymous"or ak.LocalPlayer.DisplayName,
+Text=GetDisplayName(),
 TextSize=17,
 ThemeTag={
 TextColor3="Text",
@@ -37983,7 +38038,7 @@ TextXAlignment="Left",
 Name="DisplayName",
 }),
 ao("TextLabel",{
-Text=az.User.Anonymous and"anonymous"or ak.LocalPlayer.Name,
+Text=GetUserName(),
 TextSize=15,
 TextTransparency=0.6,
 ThemeTag={
@@ -38023,6 +38078,7 @@ az.UIElements.SideBarContainer,
 Enum.EasingStyle.Quint,
 Enum.EasingDirection.Out
 ):Play()
+UpdateUser()
 m.Visible=true
 end
 function az.User.Disable(p)
@@ -38041,9 +38097,7 @@ if r~=false then
 r=true
 end
 az.User.Anonymous=r
-m.UserIcon.ImageLabel.Image=GetUserThumb()
-m.UserIcon.Frame.DisplayName.Text=r and"Anonymous"or ak.LocalPlayer.DisplayName
-m.UserIcon.Frame.UserName.Text=r and"anonymous"or ak.LocalPlayer.Name
+UpdateUser()
 end
 
 if az.User.Enabled then
@@ -39520,89 +39574,35 @@ PaddingBottom=UDim.new(0,T.TextPadding/2),
 })
 end
 
-local Y=ao("UIListLayout",{
-Padding=UDim.new(0,6),
-FillDirection="Horizontal",
-HorizontalAlignment="Center",
-HorizontalFlex="Fill",
-})
 
-local _=ao("Frame",{
-Size=UDim2.new(1,0,0,36),
-AutomaticSize="None",
+
+
+local Y=math.max(#T.Buttons,1)
+local _=6
+local aH=ao("Frame",{
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
 BackgroundTransparency=1,
 Parent=U.UIElements.Main,
 LayoutOrder=4,
 },{
-Y,
-
-
-
-
-
-
+ao("UIListLayout",{
+Padding=UDim.new(0,_),
+FillDirection="Horizontal",
+HorizontalAlignment="Center",
+HorizontalFlex="Fill",
+SortOrder="LayoutOrder",
+Wraps=true,
+}),
 })
 
-local aH={}
-
-for aI,aJ in next,T.Buttons do
+for aI,aJ in ipairs(T.Buttons)do
 local aK=
-ar(aJ.Title,aJ.Icon,aJ.Callback,aJ.Variant,_,U,true)
-table.insert(aH,aK)
-aK.Size=UDim2.new(1,0,1,0)
+ar(aJ.Title,aJ.Icon,aJ.Callback,aJ.Variant,aH,U,true)
+aK.LayoutOrder=aI
+
+aK.Size=UDim2.new(1/Y,-_-1,0,36)
 end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 U:Open()
 
@@ -40260,7 +40260,8 @@ local aE=af.Themes[aB.Theme or"Dark"]
 at.SetTheme(aE)
 
 local aF=gethwid or function()
-return al.LocalPlayer.UserId
+
+return al.LocalPlayer and al.LocalPlayer.UserId or"local"
 end
 
 local aG=aF()

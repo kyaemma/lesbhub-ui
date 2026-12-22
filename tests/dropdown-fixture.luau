@@ -70,8 +70,13 @@ for i=1,100 do m:Select(i%2==0 and "one" or "two",true) end
 flush(); assert(count()==0 and created==beforeCreated and destroyed==beforeDestroyed and d.Tabs[1].UIElements.TabItem==rows[1], "silent select reconstructs or calls back")
 for i=1,100 do m:Refresh({"one","two"},true) end
 flush(); assert(count()==0,"silent refresh callback")
-m:Refresh({"new"},false); flush(); local n,v=count(); assert(n==1 and v=="one" and d.Values[1]=="new")
-m:Select("new",false); m:Select("new",true); flush(); assert(count()==1,"stale callback must be invalidated")
+assert(created==beforeCreated and destroyed==beforeDestroyed, "an unchanged list keeps its rows")
+m:Refresh({"one","two"},false); flush(); assert(count()==1, "an unchanged list still reports its value")
+m:Refresh({"two","one"},true); assert(created>beforeCreated and d.Tabs[1].Name=="two", "a reordered list is rebuilt")
+m:Refresh({{Title="one"}},true); beforeCreated=created
+m:Refresh({{Title="one"}},true); assert(created>beforeCreated, "table values are always rebuilt")
+m:Refresh({"new"},false); flush(); local n,v=count(); assert(n==2 and v=="one" and d.Values[1]=="new")
+m:Select("new",false); m:Select("new",true); flush(); assert(count()==2,"stale callback must be invalidated")
 local canvas=d.UIElements.MenuCanvas
 local previous=canvas.Position
 d.UIElements.Dropdown:GetPropertyChangedSignal("AbsolutePosition"):Fire()
@@ -82,6 +87,10 @@ assert(canvas.Position~=opened, "opening dropdown must track movement")
 m:Close(); flush(); previous=canvas.Position
 d.UIElements.Dropdown:GetPropertyChangedSignal("AbsolutePosition"):Fire()
 assert(canvas.Position==previous, "closed dropdown should remain still")
-m:Select("new",false); m:Destroy(); m:Destroy(); flush(); assert(count()==1 and globalCount==0,"destroy invalidates callback and disconnects")
+local trigger=d.UIElements.Dropdown.MouseButton1Click
+trigger:Fire(); flush(); assert(d.Opened and canvas.Visible, "first click opens")
+trigger:Fire(); flush(); assert(not d.Opened and not canvas.Visible, "second click closes")
+trigger:Fire(); flush(); assert(d.Opened, "third click opens again"); m:Close(); flush()
+m:Select("new",false); m:Destroy(); m:Destroy(); flush(); assert(count()==2 and globalCount==0,"destroy invalidates callback and disconnects")
 local multi,mm,mc=make(true); mm:Select({"two"},true); flush(); assert(mc()==0 and multi.Tabs[2].Selected and not multi.Tabs[1].Selected); mm:Destroy()
 print("Dropdown: silent construction, 100 selects and refreshes, stale callbacks, selection and idempotent cleanup passed")

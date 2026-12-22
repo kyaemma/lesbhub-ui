@@ -395,13 +395,26 @@ return function(Config)
 
 	local UserIcon
 	if Window.User then
+		-- The panel is built even when it stays hidden. rbxthumb loads in the background, where
+		-- GetUserThumbnailAsync held the whole window for the request, and LocalPlayer may not exist yet.
 		local function GetUserThumb()
-			local ImageId, _ = Players:GetUserThumbnailAsync(
-				Window.User.Anonymous and 1 or Players.LocalPlayer.UserId,
-				Enum.ThumbnailType.HeadShot,
-				Enum.ThumbnailSize.Size420x420
-			)
-			return ImageId
+			local Player = Players.LocalPlayer
+			local UserId = Window.User.Anonymous and 1 or Player and Player.UserId
+			if not Window.User.Enabled or not UserId then
+				return ""
+			end
+			return string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", UserId)
+		end
+		local function GetDisplayName()
+			return Window.User.Anonymous and "Anonymous" or Players.LocalPlayer and Players.LocalPlayer.DisplayName or ""
+		end
+		local function GetUserName()
+			return Window.User.Anonymous and "anonymous" or Players.LocalPlayer and Players.LocalPlayer.Name or ""
+		end
+		local function UpdateUser()
+			UserIcon.UserIcon.ImageLabel.Image = GetUserThumb()
+			UserIcon.UserIcon.Frame.DisplayName.Text = GetDisplayName()
+			UserIcon.UserIcon.Frame.UserName.Text = GetUserName()
 		end
 
 		UserIcon = New("TextButton", {
@@ -464,7 +477,7 @@ return function(Config)
 					BackgroundTransparency = 1,
 				}, {
 					New("TextLabel", {
-						Text = Window.User.Anonymous and "Anonymous" or Players.LocalPlayer.DisplayName,
+						Text = GetDisplayName(),
 						TextSize = 17,
 						ThemeTag = {
 							TextColor3 = "Text",
@@ -478,7 +491,7 @@ return function(Config)
 						Name = "DisplayName",
 					}),
 					New("TextLabel", {
-						Text = Window.User.Anonymous and "anonymous" or Players.LocalPlayer.Name,
+						Text = GetUserName(),
 						TextSize = 15,
 						TextTransparency = 0.6,
 						ThemeTag = {
@@ -518,6 +531,7 @@ return function(Config)
 				Enum.EasingStyle.Quint,
 				Enum.EasingDirection.Out
 			):Play()
+			UpdateUser()
 			UserIcon.Visible = true
 		end
 		function Window.User:Disable()
@@ -536,9 +550,7 @@ return function(Config)
 				v = true
 			end
 			Window.User.Anonymous = v
-			UserIcon.UserIcon.ImageLabel.Image = GetUserThumb()
-			UserIcon.UserIcon.Frame.DisplayName.Text = v and "Anonymous" or Players.LocalPlayer.DisplayName
-			UserIcon.UserIcon.Frame.UserName.Text = v and "anonymous" or Players.LocalPlayer.Name
+			UpdateUser()
 		end
 
 		if Window.User.Enabled then
@@ -2015,90 +2027,36 @@ return function(Config)
 			})
 		end
 
-		local ButtonsLayout = New("UIListLayout", {
-			Padding = UDim.new(0, 6),
-			FillDirection = "Horizontal",
-			HorizontalAlignment = "Center",
-			HorizontalFlex = "Fill",
-		})
-
+		-- Each button asks for an equal share of the row and never less than its own text.
+		-- When one needs more than its share, the row wraps instead of overlapping, and
+		-- every line is stretched to the full width.
+		local ButtonCount = math.max(#DialogTable.Buttons, 1)
+		local ButtonGap = 6
 		local ButtonsContent = New("Frame", {
-			Size = UDim2.new(1, 0, 0, 36),
-			AutomaticSize = "None",
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = "Y",
 			BackgroundTransparency = 1,
 			Parent = Dialog.UIElements.Main,
 			LayoutOrder = 4,
 		}, {
-			ButtonsLayout,
-			-- New("UIPadding", {
-			--     PaddingTop = UDim.new(0, DialogTable.TextPadding/2),
-			--     PaddingLeft = UDim.new(0, DialogTable.TextPadding/2),
-			--     PaddingRight = UDim.new(0, DialogTable.TextPadding/2),
-			--     PaddingBottom = UDim.new(0, DialogTable.TextPadding/2),
-			-- })
+			New("UIListLayout", {
+				Padding = UDim.new(0, ButtonGap),
+				FillDirection = "Horizontal",
+				HorizontalAlignment = "Center",
+				HorizontalFlex = "Fill",
+				SortOrder = "LayoutOrder",
+				Wraps = true,
+			}),
 		})
 
-		local Buttons = {}
-
-		for _, Button in next, DialogTable.Buttons do
+		for Index, Button in ipairs(DialogTable.Buttons) do
 			local ButtonFrame =
 				CreateButton(Button.Title, Button.Icon, Button.Callback, Button.Variant, ButtonsContent, Dialog, true)
-			table.insert(Buttons, ButtonFrame)
-			ButtonFrame.Size = UDim2.new(1, 0, 1, 0)
+			ButtonFrame.LayoutOrder = Index
+			-- One pixel under the exact share, so rounding cannot wrap a row that fits.
+			ButtonFrame.Size = UDim2.new(1 / ButtonCount, -ButtonGap - 1, 0, 36)
 		end
 
-		local function CheckButtonsOverflow()
-			ButtonsLayout.FillDirection = Enum.FillDirection.Horizontal
-			ButtonsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-			ButtonsLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-			ButtonsContent.AutomaticSize = Enum.AutomaticSize.None
-
-			for _, button in ipairs(Buttons) do
-				button.Size = UDim2.new(0, 0, 1, 0)
-				button.AutomaticSize = Enum.AutomaticSize.X
-			end
-
-			wait()
-
-			local totalWidth = ButtonsLayout.AbsoluteContentSize.X / Config.WindUI.UIScale
-			local parentWidth = ButtonsContent.AbsoluteSize.X / Config.WindUI.UIScale
-
-			if totalWidth > parentWidth then
-				ButtonsLayout.FillDirection = Enum.FillDirection.Vertical
-				ButtonsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-				ButtonsLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-				ButtonsContent.AutomaticSize = Enum.AutomaticSize.Y
-
-				for _, button in ipairs(Buttons) do
-					button.Size = UDim2.new(1, 0, 0, 36)
-					button.AutomaticSize = Enum.AutomaticSize.None
-				end
-			else
-				local availableSpace = parentWidth - totalWidth
-				if availableSpace > 0 then
-					local smallestButton = nil
-					local smallestWidth = math.huge
-
-					for _, button in ipairs(Buttons) do
-						local buttonWidth = button.AbsoluteSize.X / Config.WindUI.UIScale
-						if buttonWidth < smallestWidth then
-							smallestWidth = buttonWidth
-							smallestButton = button
-						end
-					end
-
-					if smallestButton then
-						smallestButton.Size = UDim2.new(0, smallestWidth + availableSpace, 1, 0)
-						smallestButton.AutomaticSize = Enum.AutomaticSize.None
-					end
-				end
-			end
-		end
-
-		-- Creator.AddSignal(Dialog.UIElements.Main:GetPropertyChangedSignal("AbsoluteSize"), CheckButtonsOverflow)
-		-- CheckButtonsOverflow()
-
-		-- wait()
 		Dialog:Open()
 
 		return Dialog

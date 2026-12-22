@@ -172,12 +172,17 @@ base = base.replace('k == "InputEnded"', 'k == "InputEnded" or k == "MouseMoved"
 fixture = base + r'''
 local Element, CanHover = {Hover=true}, true
 local Main = new("Frame",{})
-local Hover, HoverOutline = {HoverGradient={}}, {HoverGradient={}}
+local Hover, built = {HoverGradient={}}, 0
+task.delay = function(_, fn) table.insert(tasks, fn) end
+local function GetHover() built += 1; return Hover end
+assert(built==0, "hover layer is only built on demand")
 -- PRODUCTION
 for i=1,100 do Main.MouseEnter:Fire(); Main.InputEnded:Fire() end
+Main.MouseEnter:Fire(); flush(); assert(Hover.Visible, "a pending hide must not hide a new hover")
+Main.InputEnded:Fire(); flush(); assert(not Hover.Visible, "an idle hover layer is hidden")
 assert(#Main.MouseMoved.listeners==1)
 Main.MouseMoved:Fire(100, 0)
-assert(Hover.HoverGradient.Offset.X == HoverOutline.HoverGradient.Offset.X)
+assert(Hover.HoverGradient.Offset.X == 0 and built > 0)
 Main:Destroy()
 assert(not Main.MouseMoved.listeners[1][1].Connected)
 print("Hover: 100 enter/exit cycles retained one movement listener, disconnected on destruction")

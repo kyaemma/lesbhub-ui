@@ -52,3 +52,30 @@ Roblox pass confirms it.
 The 64-step signal scan is the scan in the current hub bundle. A later
 geometric scan exists only in an obfuscation experiment and is not part of
 this library.
+
+## 1.6.66-lesbhub.7
+
+Measured in one Roblox client on 2026-12-22, 60 elements per type, against `.6`.
+
+| Change | Before | After |
+| --- | --- | --- |
+| `CreateWindow` no longer waits for the avatar of a hidden user panel (`rbxthumb` instead of `GetUserThumbnailAsync`) | 303 ms on the first launch | 8 ms |
+| Lock, highlight and hover layers are built when first needed | 32 instances per button, 17,703 in the bench | 16, and 11,943 |
+| `Refresh` keeps the rows when the plain values are identical | 10.2 ms for 60 values | 0.05 ms |
+| Tab selection | 7.3 ms | 4.5 ms |
+
+- Dialog buttons wrap when one needs more than its share, and a closed dialog is destroyed.
+- A second click on an open dropdown closes it. Only the previous choice is animated out.
+- `SetThemeTag` animates from the current value; a newer value or a theme change cancels a running animation.
+- Drag connections (slider, toggle, scroll bar) go through `AddSignal`, so unloading during a drag stops them.
+- `Slider:Set` works while another slider is dragged.
+- Remote images are saved under a name that includes their URL, downloaded once, and never saved from an error page.
+- A long locked title wraps and is truncated inside its element.
+- Window creation no longer requires `LocalPlayer`.
+
+Two rules for overlay layers in `Element.lua`, both found in a live client: size a layer relative to
+the element before parenting it, and keep a `UIListLayout` in it. Otherwise `AutomaticSize` stretches the element.
+
+The dropdown refresh, second click and animation fixes follow ideas from the MIT forks
+[itstermoh/WindUI](https://github.com/itstermoh/WindUI) and [riddance-club/WindUI](https://github.com/riddance-club/WindUI).
+Their weak-keyed theme registry was not taken: it drops live objects from theme updates, see `Creator.Objects`.

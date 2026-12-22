@@ -448,67 +448,73 @@ function Creator.AddLangObject(object)
 	return object
 end
 
+-- lesbhub:theme-start
+local function StopThemeTween(objData, Property)
+	local running = objData.Tweens and objData.Tweens[Property]
+	if running then
+		objData.Tweens[Property] = nil
+		running:Cancel()
+	end
+end
+
+-- Writes a colour or number now, or animates it when TweenArgs is set. A newer value always replaces
+-- the animation still running for that property, and a value already in place starts nothing.
+local function WriteThemeValue(object, objData, Property, value, TweenArgs)
+	StopThemeTween(objData, Property)
+	local current = object[Property]
+	if current == value or (type(value) == "number" and math.abs(current - value) < 0.0001) then
+		return
+	end
+	if TweenArgs then
+		local running = Creator.Tween(object, TweenArgs[1], { [Property] = value }, TweenArgs[2], TweenArgs[3])
+		objData.Tweens = objData.Tweens or {}
+		objData.Tweens[Property] = running
+		running:Play()
+	else
+		object[Property] = value
+	end
+end
+
 function Creator.UpdateTheme(TargetObject, isTween, isTweenTarget, Duration, EasingStyle, EasingDirection)
+	local TweenArgs
+	if isTweenTarget then
+		TweenArgs = {
+			Duration or 0.2,
+			EasingStyle or Enum.EasingStyle.Quint,
+			EasingDirection or Enum.EasingDirection.Out,
+		}
+	elseif isTween then
+		TweenArgs = { 0.08 }
+	end
+
 	local function ApplyTheme(object, objData)
 		for Property, ColorKey in pairs(objData.Properties or {}) do
 			local value = Creator.GetThemeProperty(ColorKey, Creator.Theme)
-			if value ~= nil then
-				if typeof(value) == "Color3" then
-					local gradient = object:FindFirstChild("LibraryGradient")
-					if gradient then
-						gradient:Destroy()
-					end
+			local gradient = object:FindFirstChild("LibraryGradient")
+			if typeof(value) == "table" and value.Color and value.Transparency then
+				StopThemeTween(objData, Property)
+				object[Property] = Color3.new(1, 1, 1)
 
-					if isTweenTarget then
-						Creator.Tween(
-							object,
-							Duration or 0.2,
-							{ [Property] = value },
-							EasingStyle or Enum.EasingStyle.Quint,
-							EasingDirection or Enum.EasingDirection.Out
-						):Play()
-					elseif isTween then
-						Creator.Tween(object, 0.08, { [Property] = value }):Play()
-					else
-						object[Property] = value
-					end
-				elseif typeof(value) == "table" and value.Color and value.Transparency then
-					object[Property] = Color3.new(1, 1, 1)
+				if not gradient then
+					gradient = Instance.new("UIGradient")
+					gradient.Name = "LibraryGradient"
+					gradient.Parent = object
+				end
 
-					local gradient = object:FindFirstChild("LibraryGradient")
-					if not gradient then
-						gradient = Instance.new("UIGradient")
-						gradient.Name = "LibraryGradient"
-						gradient.Parent = object
-					end
+				gradient.Color = value.Color
+				gradient.Transparency = value.Transparency
 
-					gradient.Color = value.Color
-					gradient.Transparency = value.Transparency
-
-					for prop, propValue in pairs(value) do
-						if prop ~= "Color" and prop ~= "Transparency" and gradient[prop] ~= nil then
-							gradient[prop] = propValue
-						end
-					end
-				elseif typeof(value) == "number" then
-					if isTweenTarget then
-						Creator.Tween(
-							object,
-							Duration or 0.2,
-							{ [Property] = value },
-							EasingStyle or Enum.EasingStyle.Quint,
-							EasingDirection or Enum.EasingDirection.Out
-						):Play()
-					elseif isTween then
-						Creator.Tween(object, 0.08, { [Property] = value }):Play()
-					else
-						object[Property] = value
+				for prop, propValue in pairs(value) do
+					if prop ~= "Color" and prop ~= "Transparency" and gradient[prop] ~= nil then
+						gradient[prop] = propValue
 					end
 				end
 			else
-				local gradient = object:FindFirstChild("LibraryGradient")
-				if gradient then
+				if gradient and (value == nil or typeof(value) == "Color3") then
 					gradient:Destroy()
+				end
+				if typeof(value) == "Color3" or typeof(value) == "number" then
+					WriteThemeValue(object, objData, Property, value, TweenArgs)
 				end
 			end
 		end
@@ -527,9 +533,11 @@ function Creator.UpdateTheme(TargetObject, isTween, isTweenTarget, Duration, Eas
 end
 
 function Creator.SetThemeTag(Object, ThemeTag, Duration, EasingStyle, EasingDirection)
-	Creator.AddThemeObject(Object, ThemeTag)
+	-- Register without applying: writing the final value here would leave the animation nothing to show.
+	Creator.AddThemeObject(Object, ThemeTag, true)
 	Creator.UpdateTheme(Object, false, true, Duration, EasingStyle, EasingDirection)
 end
+-- lesbhub:theme-end
 
 function Creator.SetLangForObject(object)
 	if Creator.Localization and Creator.Localization.Enabled then
@@ -852,6 +860,32 @@ function Creator.SanitizeFilename(url)
 	return filename
 end
 
+-- lesbhub:image-cache-start
+function Creator.HashUrl(url)
+	local hash = 5381
+	for index = 1, #url do
+		hash = (hash * 33 + string.byte(url, index)) % 4294967296
+	end
+	return string.format("%08x", hash)
+end
+
+-- Returns an asset for a remote image. Downloads it once, and only saves a successful response.
+function Creator.CachedImage(url, fileName)
+	if not (isfile and isfile(fileName)) then
+		if not Creator.Request then
+			error("this executor has no request function", 0)
+		end
+		local response = Creator.Request({ Url = url, Method = "GET" })
+		local status = response and tonumber(response.StatusCode)
+		if not response or (status and (status < 200 or status > 299)) or type(response.Body) ~= "string" or response.Body == "" then
+			error("download failed (HTTP " .. tostring(status) .. ")", 0)
+		end
+		writefile(fileName, response.Body)
+	end
+	return getcustomasset(fileName)
+end
+-- lesbhub:image-cache-end
+
 function Creator.Image(Img, Name, Corner, Folder, Type, IsThemeTag, Themed, ThemeTagName)
 	Folder = Folder or "Temp"
 	Name = Creator.SanitizeFilename(Name)
@@ -859,23 +893,8 @@ function Creator.Image(Img, Name, Corner, Folder, Type, IsThemeTag, Themed, Them
 	local ImageFrame = New("Frame", {
 		Size = UDim2.new(0, 0, 0, 0),
 		BackgroundTransparency = 1,
-	}, {
-		New("ImageLabel", {
-			Size = UDim2.new(1, 0, 1, 0),
-			BackgroundTransparency = 1,
-			ScaleType = "Crop",
-			ThemeTag = (Icons.Icon2(Img) or Themed) and {
-				ImageColor3 = IsThemeTag and (ThemeTagName or "Icon") or nil,
-			} or nil,
-		}, {
-			New("UICorner", {
-				CornerRadius = UDim.new(0, Corner),
-			}),
-		}),
 	})
 	if Icons.Icon2(Img) then
-		ImageFrame.ImageLabel:Destroy()
-
 		local IconLabel = Icons.Image({
 			Icon = Img,
 			Size = UDim2.new(1, 0, 1, 0),
@@ -885,47 +904,36 @@ function Creator.Image(Img, Name, Corner, Folder, Type, IsThemeTag, Themed, Them
 			},
 		}).IconFrame
 		IconLabel.Parent = ImageFrame
-	elseif string.find(Img, "http") and not string.find(Img, "roblox.com") then
-		local FileName = "WindUI/" .. Folder .. "/assets/." .. Type .. "-" .. Name .. ".png"
-		local success, response = pcall(function()
-			task.spawn(function()
-				local response = Creator.Request
-						and Creator.Request({
-							Url = Img,
-							Method = "GET",
-						}).Body
-					or {}
+		return ImageFrame
+	end
 
-				if not RunService:IsStudio() and writefile then
-					writefile(FileName, response)
-				end
-				--ImageFrame.ImageLabel.Image = getcustomasset(FileName)
-
-				local assetSuccess, asset = pcall(getcustomasset, FileName)
-				if assetSuccess then
+	New("ImageLabel", {
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		ScaleType = "Crop",
+		ThemeTag = Themed and {
+			ImageColor3 = IsThemeTag and (ThemeTagName or "Icon") or nil,
+		} or nil,
+		Parent = ImageFrame,
+	}, {
+		New("UICorner", {
+			CornerRadius = UDim.new(0, Corner),
+		}),
+	})
+	if string.find(Img, "http") and not string.find(Img, "roblox.com") then
+		-- The file name carries the URL, so a saved image is reused and a new URL is never shown as the old one.
+		local FileName = "WindUI/" .. Folder .. "/assets/." .. Type .. "-" .. Name .. "-" .. Creator.HashUrl(Img) .. ".png"
+		task.spawn(function()
+			local success, asset = pcall(Creator.CachedImage, Img, FileName)
+			if success then
+				if ImageFrame.Parent or ImageFrame:FindFirstChild("ImageLabel") then
 					ImageFrame.ImageLabel.Image = asset
-				else
-					warn(
-						string.format(
-							"[ WindUI.Creator ] Failed to load custom asset '%s': %s",
-							FileName,
-							tostring(asset)
-						)
-					)
-					ImageFrame:Destroy()
-
-					return
 				end
-			end)
+			else
+				warn(string.format("[ WindUI.Creator ] Failed to load image '%s': %s", Img, tostring(asset)))
+				ImageFrame:Destroy()
+			end
 		end)
-		if not success then
-			warn(
-				"[ WindUI.Creator ]  '" .. identifyexecutor()
-					or "Studio" .. "' doesnt support the URL Images. Error: " .. response
-			)
-
-			ImageFrame:Destroy()
-		end
 	elseif Img == "" then
 		ImageFrame.Visible = false
 	else

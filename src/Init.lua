@@ -339,7 +339,8 @@ function WindUI:CreateWindow(Config)
 	Creator.SetTheme(Theme)
 
 	local hwid = gethwid or function()
-		return Players.LocalPlayer.UserId
+		-- Only the key system needs this name, so a missing LocalPlayer must not stop the window.
+		return Players.LocalPlayer and Players.LocalPlayer.UserId or "local"
 	end
 
 	local Filename = hwid()

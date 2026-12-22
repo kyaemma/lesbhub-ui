@@ -108,6 +108,17 @@ function DynamicShapeModule:Init(CreatorObj)
 	return self.New
 end
 
+local ShapeFallbacks = {
+	["Glass-0.7"] = "SquircleGlass",
+	["Glass-1"] = "SquircleGlass",
+	["Glass-1.4"] = "SquircleGlass",
+	["Squircle-Outline"] = "SquircleOutline",
+}
+
+local function GetShape(Type)
+	return DynamicShapeModule.Shapes[ShapeFallbacks[Type] or Type] or DynamicShapeModule.Shapes.Circle
+end
+
 -- lesbhub:shape-override-start
 -- Image overrides by original shape image: a replacement URL, or "" to hide that shape. Every shape remembers
 -- its original image in the WindUIShape attribute, so SetOverrides can switch existing shapes both ways and
@@ -145,17 +156,6 @@ function DynamicShapeModule:New(Radius, Type, Properties, Children, IsButton, Is
 		SetType = nil,
 	}
 
-	local ShapeFallbacks = {
-		["Glass-0.7"] = "SquircleGlass",
-		["Glass-1"] = "SquircleGlass",
-		["Glass-1.4"] = "SquircleGlass",
-		["Squircle-Outline"] = "SquircleOutline",
-	}
-
-	local function GetShape(Type)
-		return DynamicShapeModule.Shapes[ShapeFallbacks[Type] or Type] or DynamicShapeModule.Shapes.Circle
-	end
-
 	local ImageLabel = Creator.New(IsButton and "ImageButton" or "ImageLabel", {
 		Image = "",
 		ScaleType = IsSlice ~= false and "Slice" or nil,
@@ -166,7 +166,7 @@ function DynamicShapeModule:New(Radius, Type, Properties, Children, IsButton, Is
 	}, Children)
 
 	for Property, Value in next, Properties do
-		if not table.find({ "ThemeTag" }, Property) then
+		if Property ~= "ThemeTag" then
 			ImageLabel[Property] = Value
 		end
 	end

@@ -185,32 +185,9 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 
 	function Toggle:Set(Toggled, isCallback, isAnim)
 		if not isAnim then
-			if Toggled then
-				Tween(ToggleFrame.Frame, 0.35, {
-					Position = UDim2.new(0, ToggleWidth - FrameWidth - 2, 0.5, 0),
-				}, Enum.EasingStyle.Back, Enum.EasingDirection.Out):Play()
-				Creator.SetThemeTag(ToggleFrame.Frame.Bar.Highlight.Glass, { ImageColor3 = "Toggle" }, 0.15)
-
-				Tween(
-					ToggleFrame.Frame.Bar.Highlight.Glass,
-					0.15,
-					{ ImageTransparency = 0 },
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				):Play()
-			else
-				Tween(ToggleFrame.Frame, 0.35, {
-					Position = UDim2.new(0, 2, 0.5, 0),
-				}, Enum.EasingStyle.Back, Enum.EasingDirection.Out):Play()
-				Creator.SetThemeTag(ToggleFrame.Frame.Bar.Highlight.Glass, { ImageColor3 = "Text" }, 0.15)
-				Tween(
-					ToggleFrame.Frame.Bar.Highlight.Glass,
-					0.15,
-					{ ImageTransparency = 0.85 },
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				):Play()
-			end
+			Tween(ToggleFrame.Frame, 0.35, {
+				Position = UDim2.new(0, Toggled and ToggleWidth - FrameWidth - 2 or 2, 0.5, 0),
+			}, Enum.EasingStyle.Back, Enum.EasingDirection.Out):Play()
 		else
 			if Toggled then
 				ToggleFrame.Frame.Position = UDim2.new(0, ToggleWidth - FrameWidth - 2, 0.5, 0)
@@ -307,7 +284,7 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 				dragConnection:Disconnect()
 			end
 
-			dragConnection = UserInputService.InputChanged:Connect(function(inputChanged)
+			dragConnection = Creator.AddSignal(UserInputService.InputChanged, function(inputChanged)
 				if not Config.Window.IsToggleDragging then
 					return
 				end
@@ -347,7 +324,7 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 				endConnection:Disconnect()
 			end
 
-			endConnection = UserInputService.InputEnded:Connect(function(inputEnded)
+			endConnection = Creator.AddSignal(UserInputService.InputEnded, function(inputEnded)
 				if not Config.Window.IsToggleDragging then
 					return
 				end

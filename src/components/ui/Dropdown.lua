@@ -21,6 +21,8 @@ local TabBackgroundTransparency = 0.67
 function DropdownMenu.New(Config, Dropdown, Element, Type)
 	local DropdownModule = {}
 	local destroyed, callbackGeneration, transitionGeneration = false, 0, 0
+	local expanded = false -- true from Open until Close, animations included
+	local renderedValues -- the plain values the current rows were built from
 
 	if not Dropdown.Callback then
 		Type = "Menu"
@@ -256,10 +258,76 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		end
 	end
 
+	local function SyncSelection()
+		if Dropdown.Multi and typeof(Dropdown.Value) == "string" then
+			for _, value in ipairs(Dropdown.Values) do
+				if (typeof(value) == "table" and value.Title or value) == Dropdown.Value then
+					Dropdown.Value = { value }
+					break
+				end
+			end
+		end
+		local selected = {}
+		if Dropdown.Multi and typeof(Dropdown.Value) == "table" then
+			for _, item in ipairs(Dropdown.Value) do
+				selected[typeof(item) == "table" and item.Title or item] = true
+			end
+		end
+		local current = typeof(Dropdown.Value) == "table" and Dropdown.Value.Title or Dropdown.Value
+		for _, tab in pairs(Dropdown.Tabs) do
+			local isSelected = Dropdown.Multi and selected[tab.Name] == true or (not Dropdown.Multi and current == tab.Name)
+			if tab.Selected ~= isSelected then
+				tab.Selected = isSelected
+				if not tab.Locked then
+					tab.UIElements.TabItem.ImageTransparency = isSelected and TabBackgroundTransparency or 1
+					tab.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency = isSelected and 0 or 0.4
+					if tab.UIElements.TabIcon then
+						tab.UIElements.TabIcon.ImageLabel.ImageTransparency = isSelected and 0 or 0.2
+					end
+				end
+			end
+		end
+	end
+
+	-- Rows can stay when the list holds the same plain values in the same places. Tables are always
+	-- rebuilt: their title, icon or callback may have changed in place.
+	local function SameValues(Values)
+		if not renderedValues or type(Values) ~= "table" then
+			return false
+		end
+		local count = 0
+		for key, value in next, Values do
+			if type(value) == "table" or renderedValues[key] ~= value then
+				return false
+			end
+			count += 1
+		end
+		for _ in next, renderedValues do
+			count -= 1
+		end
+		if count ~= 0 then
+			return false
+		end
+		for _, tab in next, Dropdown.Tabs do
+			if tab.Locked then
+				return false
+			end
+		end
+		return true
+	end
+
 	function DropdownModule:Refresh(Values, suppressCallback)
 		if destroyed or Config.Window.Destroyed then
 			return
 		end
+
+		if SameValues(Values) then
+			Dropdown.Values = Values
+			SyncSelection()
+			Callback(nil, suppressCallback)
+			return
+		end
+		renderedValues = table.clone(Values)
 
 		for _, Elementt in next, Dropdown.UIElements.Menu.Frame.ScrollingFrame:GetChildren() do
 			if not Elementt:IsA("UIListLayout") then
@@ -504,6 +572,9 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 							end
 						else
 							for Index, TabPisun in next, Dropdown.Tabs do
+								if not TabPisun.Selected then
+									continue
+								end
 								Tween(TabPisun.UIElements.TabItem, 0.1, { ImageTransparency = 1 }):Play()
 								--Tween(TabPisun.UIElements.TabItem.Highlight, 0.1, { ImageTransparency = 1 }):Play()
 								Tween(
@@ -582,34 +653,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 				Dropdown.Value = nil
 			end
 		end
-		if Dropdown.Multi and typeof(Dropdown.Value) == "string" then
-			for _, value in ipairs(Dropdown.Values) do
-				if (typeof(value) == "table" and value.Title or value) == Dropdown.Value then
-					Dropdown.Value = { value }
-					break
-				end
-			end
-		end
-		local selected = {}
-		if Dropdown.Multi and typeof(Dropdown.Value) == "table" then
-			for _, item in ipairs(Dropdown.Value) do
-				selected[typeof(item) == "table" and item.Title or item] = true
-			end
-		end
-		local current = typeof(Dropdown.Value) == "table" and Dropdown.Value.Title or Dropdown.Value
-		for _, tab in pairs(Dropdown.Tabs) do
-			local isSelected = Dropdown.Multi and selected[tab.Name] == true or (not Dropdown.Multi and current == tab.Name)
-			if tab.Selected ~= isSelected then
-				tab.Selected = isSelected
-				if not tab.Locked then
-					tab.UIElements.TabItem.ImageTransparency = isSelected and TabBackgroundTransparency or 1
-					tab.UIElements.TabItem.Frame.Title.TextLabel.TextTransparency = isSelected and 0 or 0.4
-					if tab.UIElements.TabIcon then
-						tab.UIElements.TabIcon.ImageLabel.ImageTransparency = isSelected and 0 or 0.2
-					end
-				end
-			end
-		end
+		SyncSelection()
 		Callback(nil, suppressCallback)
 	end
 
@@ -620,6 +664,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		if not destroyed and not Dropdown.Locked then
 			transitionGeneration += 1
 			local generation = transitionGeneration
+			expanded = true
 			Dropdown.UIElements.Menu.Visible = true
 			Dropdown.UIElements.MenuCanvas.Visible = true
 			Dropdown.UIElements.MenuCanvas.Active = true
@@ -645,6 +690,7 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 		if destroyed then return end
 		transitionGeneration += 1
 		local generation = transitionGeneration
+		expanded = false
 		Dropdown.Opened = false
 
 		Tween(Dropdown.UIElements.Menu, 0.25, {
@@ -672,7 +718,11 @@ function DropdownMenu.New(Config, Dropdown, Element, Type)
 			or Dropdown.DropdownFrame.UIElements.Main.MouseButton1Click
 		),
 		function()
-			DropdownModule:Open()
+			if expanded then
+				DropdownModule:Close()
+			else
+				DropdownModule:Open()
+			end
 		end
 	)
 

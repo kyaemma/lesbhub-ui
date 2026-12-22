@@ -88,7 +88,6 @@ return function(Config)
 	local ImageSize = Element.ImageSize
 	local ThumbnailSize = Element.ThumbnailSize
 	local CanHover = true
-	local Hovering = false
 
 	local IconOffset = 0
 
@@ -280,147 +279,138 @@ return function(Config)
 	-- print(Config.Index)
 	-- print("Squircle")
 
-	local LockedIcon = Creator.Image("lock", "lock", 0, Config.Window.Folder, "Lock", false)
-	LockedIcon.Size = UDim2.new(0, 20, 0, 20)
-	LockedIcon.ImageLabel.ImageColor3 = Color3.new(1, 1, 1)
-	LockedIcon.ImageLabel.ImageTransparency = 0.4
+	-- Lock, highlight and hover layers. Most elements never show them, so each one is built the first
+	-- time it is needed. ZIndex keeps their order, whichever comes first.
+	local Main, MainTable
+	local Shape = "Squircle"
+	local Overlays
+	local Layers = {}
+	local LockedTitle, LockedTitleLimit
 
-	local LockedTitle = New("TextLabel", {
-		Text = "Locked",
-		TextSize = 18,
-		FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
-		AutomaticSize = "XY",
-		BackgroundTransparency = 1,
-		TextColor3 = Color3.new(1, 1, 1),
-		TextTransparency = 0.05,
-	})
+	-- Main takes its height from its children, layers included, and does not give back a size it once had.
+	-- A layer is therefore sized relative to Main before it is parented (new Instances start 100 px high),
+	-- and stays invisible while unused so it cannot keep the element from shrinking. The list layout is
+	-- required even in an empty layer: without one, a visible image stretches Main to about 260 px.
+	local function CreateLayer(Name, Type, ZIndex, Properties, Children)
+		Children = Children or {}
+		table.insert(
+			Children,
+			New("UIListLayout", {
+				FillDirection = "Horizontal",
+				VerticalAlignment = "Center",
+				HorizontalAlignment = "Center",
+				Padding = UDim.new(0, 8),
+			})
+		)
+		if not Overlays then
+			Overlays = New("Frame", {
+				Name = "Overlays",
+				Size = UDim2.new(1, Element.UIPadding * 2, 1, Element.UIPadding * 2),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5, 0, 0.5, 0),
+				BackgroundTransparency = 1,
+				ZIndex = 9999999,
+			})
+			Overlays.Parent = Main
+		end
+		Properties.Name = Name
+		Properties.Size = UDim2.new(1, 0, 1, 0)
+		Properties.Active = false
+		Properties.Visible = false
+		Properties.ZIndex = ZIndex
+		local Frame, Table = NewRoundFrame(Element.UICorner, Type, Properties, Children, nil, true)
+		Frame.Parent = Overlays
+		Layers[Name] = { Frame = Frame, Table = Table }
+		return Layers[Name]
+	end
 
-	local ElementFullFrame = New("Frame", {
-		Size = UDim2.new(1, Element.UIPadding * 2, 1, Element.UIPadding * 2),
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 0),
-		ZIndex = 9999999,
-	})
+	-- A long title wraps inside the element: its width minus the icon, the gap and 12 px per side.
+	local function FitLockedTitle()
+		local ScaleObject = Config.ParentConfig and Config.ParentConfig.WindUI and Config.ParentConfig.WindUI.UIScaleObj
+		local Scale = ScaleObject and ScaleObject.Scale > 0 and ScaleObject.Scale or 1
+		local Size = Main.AbsoluteSize / Scale
+		LockedTitleLimit.MaxSize = Vector2.new(math.max(Size.X - 52, 0), math.max(Size.Y, 0))
+	end
 
-	local Locked, LockedTable = NewRoundFrame(Element.UICorner, "Squircle", {
-		Size = UDim2.new(1, 0, 1, 0),
-		ImageTransparency = 0.25,
-		ImageColor3 = Color3.new(0, 0, 0),
-		Visible = false,
-		Active = false,
-		Parent = ElementFullFrame,
-	}, {
-		New("UIListLayout", {
-			FillDirection = "Horizontal",
-			VerticalAlignment = "Center",
-			HorizontalAlignment = "Center",
-			Padding = UDim.new(0, 8),
-		}),
-		LockedIcon,
-		LockedTitle,
-	}, nil, true)
+	local function GetLocked()
+		if Layers.Locked then
+			return Layers.Locked.Frame
+		end
 
-	local HighlightOutline, HighlightOutlineTable = NewRoundFrame(Element.UICorner, "Squircle-Outline", {
-		Size = UDim2.new(1, 0, 1, 0),
-		ImageTransparency = 1, -- 0.25
-		Active = false,
-		ThemeTag = {
-			ImageColor3 = "Text",
-		},
-		Parent = ElementFullFrame,
-	}, {
-		New("UIListLayout", {
-			FillDirection = "Horizontal",
-			VerticalAlignment = "Center",
-			HorizontalAlignment = "Center",
-			Padding = UDim.new(0, 8),
-		}),
-	}, nil, true)
+		local LockedIcon = Creator.Image("lock", "lock", 0, Config.Window.Folder, "Lock", false)
+		LockedIcon.Size = UDim2.new(0, 20, 0, 20)
+		LockedIcon.ImageLabel.ImageColor3 = Color3.new(1, 1, 1)
+		LockedIcon.ImageLabel.ImageTransparency = 0.4
 
-	local Highlight, HighlightTable = NewRoundFrame(Element.UICorner, "Squircle", {
-		Size = UDim2.new(1, 0, 1, 0),
-		ImageTransparency = 1, -- 0.88
-		Active = false,
-		ThemeTag = {
-			ImageColor3 = "Text",
-		},
-		Parent = ElementFullFrame,
-	}, {
-		New("UIListLayout", {
-			FillDirection = "Horizontal",
-			VerticalAlignment = "Center",
-			HorizontalAlignment = "Center",
-			Padding = UDim.new(0, 8),
-		}),
-	}, nil, true)
+		LockedTitleLimit = New("UISizeConstraint", {})
+		LockedTitle = New("TextLabel", {
+			Text = "Locked",
+			TextSize = 18,
+			FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
+			AutomaticSize = "XY",
+			TextWrapped = true,
+			TextTruncate = "AtEnd",
+			BackgroundTransparency = 1,
+			TextColor3 = Color3.new(1, 1, 1),
+			TextTransparency = 0.05,
+		}, { LockedTitleLimit })
 
-	local HoverOutline, HoverOutlineTable = NewRoundFrame(Element.UICorner, "Squircle-Outline", {
-		Size = UDim2.new(1, 0, 1, 0),
-		ImageTransparency = 1, -- 0.25
-		Visible = false,
-		Active = false,
-		ThemeTag = {
-			ImageColor3 = "Text",
-		},
-		Parent = ElementFullFrame,
-	}, {
-		New("UIListLayout", {
-			FillDirection = "Horizontal",
-			VerticalAlignment = "Center",
-			HorizontalAlignment = "Center",
-			Padding = UDim.new(0, 8),
-		}),
-		New("UIGradient", {
-			Name = "HoverGradient",
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-				ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
-				ColorSequenceKeypoint.new(1, Color3.new(1, 1, 1)),
-			}),
-			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.25, 0.9),
-				NumberSequenceKeypoint.new(0.5, 0.3),
-				NumberSequenceKeypoint.new(0.75, 0.9),
-				NumberSequenceKeypoint.new(1, 1),
-			}),
-		}),
-	}, nil, true)
+		local Locked = CreateLayer("Locked", Shape, 1, {
+			ImageTransparency = 0.25,
+			ImageColor3 = Color3.new(0, 0, 0),
+		}, {
+			LockedIcon,
+			LockedTitle,
+		}).Frame
+		Element.UIElements.Locked = Locked
+		Creator.AddSignal(Main:GetPropertyChangedSignal("AbsoluteSize"), FitLockedTitle)
+		FitLockedTitle()
+		return Locked
+	end
 
-	local Hover, HoverTable = NewRoundFrame(Element.UICorner, "Squircle", {
-		Size = UDim2.new(1, 0, 1, 0),
-		ImageTransparency = 1, -- 0.88
-		Active = false,
-		ThemeTag = {
-			ImageColor3 = "Text",
-		},
-		Parent = ElementFullFrame,
-	}, {
-		New("UIGradient", {
-			Name = "HoverGradient",
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-				ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
-				ColorSequenceKeypoint.new(1, Color3.new(1, 1, 1)),
-			}),
-			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.25, 0.9),
-				NumberSequenceKeypoint.new(0.5, 0.3),
-				NumberSequenceKeypoint.new(0.75, 0.9),
-				NumberSequenceKeypoint.new(1, 1),
-			}),
-		}),
-		New("UIListLayout", {
-			FillDirection = "Horizontal",
-			VerticalAlignment = "Center",
-			HorizontalAlignment = "Center",
-			Padding = UDim.new(0, 8),
-		}),
-	}, nil, true)
+	local function GetHighlight()
+		if not Layers.Highlight then
+			CreateLayer("HighlightOutline", "Squircle-Outline", 2, {
+				ImageTransparency = 1, -- 0.25
+				ThemeTag = {
+					ImageColor3 = "Text",
+				},
+			})
+			CreateLayer("Highlight", Shape, 3, {
+				ImageTransparency = 1, -- 0.88
+				ThemeTag = {
+					ImageColor3 = "Text",
+				},
+			})
+		end
+		return Layers.Highlight.Frame, Layers.HighlightOutline.Frame
+	end
 
-	local Main, MainTable = NewRoundFrame(Element.UICorner, "Squircle", {
+	local function GetHover()
+		if not Layers.Hover then
+			CreateLayer("Hover", Shape, 4, {
+				ImageTransparency = 1, -- 0.88
+				ThemeTag = {
+					ImageColor3 = "Text",
+				},
+			}, {
+				New("UIGradient", {
+					Name = "HoverGradient",
+					Color = ColorSequence.new(Color3.new(1, 1, 1)),
+					Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 1),
+						NumberSequenceKeypoint.new(0.25, 0.9),
+						NumberSequenceKeypoint.new(0.5, 0.3),
+						NumberSequenceKeypoint.new(0.75, 0.9),
+						NumberSequenceKeypoint.new(1, 1),
+					}),
+				}),
+			})
+		end
+		return Layers.Hover.Frame
+	end
+
+	Main, MainTable = NewRoundFrame(Element.UICorner, "Squircle", {
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = "Y",
 		ImageTransparency = Element.Color and 0.05 or (not Config.Window.NewElements and 0.93 or nil),
@@ -439,7 +429,6 @@ return function(Config)
 		) or typeof(Element.Color) == "Color3" and Element.Color) or nil,
 	}, {
 		Element.UIElements.Container,
-		ElementFullFrame,
 		New("UIPadding", {
 			PaddingTop = UDim.new(0, Element.UIPadding),
 			PaddingLeft = UDim.new(0, Element.UIPadding),
@@ -449,29 +438,34 @@ return function(Config)
 	}, true, true)
 
 	Element.UIElements.Main = Main
-	Element.UIElements.Locked = Locked
 
 	if Element.Hover then
+		local HoverGeneration = 0
 		Creator.AddSignal(Main.MouseEnter, function()
 			if CanHover then
-				--Tween(Main, 0.12, { ImageTransparency = Element.Color and 0.15 or 0.9 }):Play()
+				HoverGeneration += 1
+				local Hover = GetHover()
+				Hover.Visible = true
 				Tween(Hover, 0.12, { ImageTransparency = 0.9 }):Play()
-				Tween(HoverOutline, 0.12, { ImageTransparency = 0.8 }):Play()
-
 			end
 		end)
 		Creator.AddSignal(Main.MouseMoved, function(x)
 			if CanHover and Main.AbsoluteSize.X > 0 then
-				local offset = Vector2.new(((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5, 0)
-				Hover.HoverGradient.Offset = offset
-				HoverOutline.HoverGradient.Offset = offset
+				GetHover().HoverGradient.Offset =
+					Vector2.new(((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5, 0)
 			end
 		end)
 		Creator.AddSignal(Main.InputEnded, function()
 			if CanHover then
-				--Tween(Main, 0.12, { ImageTransparency = Element.Color and 0.05 or 0.93 }):Play()
+				HoverGeneration += 1
+				local Generation = HoverGeneration
+				local Hover = GetHover()
 				Tween(Hover, 0.12, { ImageTransparency = 1 }):Play()
-				Tween(HoverOutline, 0.12, { ImageTransparency = 1 }):Play()
+				task.delay(0.13, function()
+					if Generation == HoverGeneration then
+						Hover.Visible = false
+					end
+				end)
 			end
 		end)
 	end
@@ -624,6 +618,7 @@ return function(Config)
 
 	function Element:Lock(newtitle)
 		CanHover = false
+		local Locked = GetLocked()
 		Locked.Active = true
 		Locked.Visible = true
 		LockedTitle.Text = newtitle or "Locked"
@@ -631,11 +626,14 @@ return function(Config)
 
 	function Element:Unlock()
 		CanHover = true
-		Locked.Active = false
-		Locked.Visible = false
+		if Layers.Locked then
+			Layers.Locked.Frame.Active = false
+			Layers.Locked.Frame.Visible = false
+		end
 	end
 
 	function Element:Highlight()
+		local Highlight, HighlightOutline = GetHighlight()
 		local OutlineGradient = New("UIGradient", {
 			Color = ColorSequence.new({
 				ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
@@ -672,6 +670,8 @@ return function(Config)
 			Parent = Highlight,
 		})
 
+		HighlightOutline.Visible = true
+		Highlight.Visible = true
 		HighlightOutline.ImageTransparency = 0.65
 		Highlight.ImageTransparency = 0.88
 
@@ -687,6 +687,8 @@ return function(Config)
 			task.wait(0.75)
 			HighlightOutline.ImageTransparency = 1
 			Highlight.ImageTransparency = 1
+			HighlightOutline.Visible = false
+			Highlight.Visible = false
 			OutlineGradient:Destroy()
 			HighlightGradient:Destroy()
 		end)
@@ -701,12 +703,13 @@ return function(Config)
 			)
 
 			if newShape and Main then
+				Shape = newShape
 				MainTable:SetType(newShape)
-				LockedTable:SetType(newShape)
-				HighlightTable:SetType(newShape)
-				--HighlightOutlineTable:SetType(newShape .. "-Outline")
-				HoverTable:SetType(newShape)
-				--HoverOutlineTable:SetType(newShape .. "-Outline")
+				for _, Name in ipairs({ "Locked", "Highlight", "Hover" }) do
+					if Layers[Name] then
+						Layers[Name].Table:SetType(newShape)
+					end
+				end
 			end
 		end
 	end
